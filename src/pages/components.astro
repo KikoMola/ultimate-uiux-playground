@@ -1,0 +1,553 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Section from '../components/Section.astro';
+import {
+  Check, X, Plus, Download, Trash2, Settings, Loader, ChevronDown, Search, CircleAlert,
+  FolderPlus, CloudOff, Folder, ChevronRight, TriangleAlert,
+} from '@lucide/astro';
+
+const characters = ['Marty McFly', 'Doc Brown', 'Biff Tannen', 'George McFly', 'Lorraine Baines', 'Jennifer Parker', 'Mr. Strickland', 'Goldie Wilson', 'Einstein'];
+const cities = ['Amsterdam', 'Barcelona', 'Berlin', 'Bilbao', 'Boston', 'Buenos Aires', 'Copenhagen', 'Lisbon', 'London', 'Madrid', 'Málaga', 'Milan', 'New York', 'Paris', 'Porto', 'San Francisco', 'Sevilla', 'Tokyo', 'Valencia', 'Vienna'];
+const projects = [
+  { name: 'Website redesign', meta: '12 files · 4 members' },
+  { name: 'Q4 board deck', meta: '7 files · 2 members' },
+  { name: 'Onboarding research', meta: '23 files · 6 members' },
+];
+---
+
+<Layout>
+  <Section
+    id="buttons"
+    title="Buttons & states"
+    lead="Affordance: an element looks like what it does. Every interactive element has all its states — try hover, press and Tab."
+    rules={[
+      'One primary (filled accent) per view; secondary neutral fill; ghost with a clear hover.',
+      'Pressed <code>scale(.97)</code> · <code>:focus-visible</code> ring · disabled at 50% · loading in place.',
+      'Labels 1px under the surrounding text (15px). Icon-only buttons get <code>aria-label</code> + tooltip.',
+    ]}
+  >
+    <div class="demo grid gap-8">
+      <div class="grid gap-3">
+        <p class="section-label">Variants</p>
+        <div class="flex flex-wrap items-center gap-3">
+          <button class="btn btn-primary"><Plus aria-hidden="true" /> New project</button>
+          <button class="btn btn-secondary"><Download aria-hidden="true" /> Export</button>
+          <button class="btn btn-ghost">Cancel</button>
+          <button class="btn btn-danger"><Trash2 aria-hidden="true" /> Delete</button>
+          <button class="btn btn-ghost btn-icon" aria-label="Settings" title="Settings"><Settings aria-hidden="true" /></button>
+        </div>
+      </div>
+      <div class="grid gap-3">
+        <p class="section-label">States</p>
+        <div class="flex flex-wrap items-center gap-3">
+          <button class="btn btn-primary">Default</button>
+          <button class="btn btn-primary" disabled>Disabled</button>
+          <button class="btn btn-primary w-[120px]" disabled aria-busy="true">
+            <Loader class="animate-[spin_800ms_linear_infinite]" aria-hidden="true" /> Saving
+          </button>
+          <button class="btn btn-secondary btn-sm">Small</button>
+        </div>
+      </div>
+      <p class="max-w-[60ch] text-muted">
+        Links inside text are <a href="#buttons" class="text-fg underline decoration-border-input underline-offset-4 hover:decoration-fg">underlined</a>,
+        never distinguished by color alone.
+      </p>
+    </div>
+  </Section>
+
+  <Section
+    id="forms"
+    title="Form fields"
+    lead="The message slot is always reserved, so nothing moves when an error appears. Turn the switch off to feel the jump."
+    rules={[
+      'Label above, always visible. Placeholder only as an example. Mark the optional field, not every required one.',
+      'Validate on blur or submit — never while typing the first time. Once invalid, revalidate on each keystroke.',
+      'Errors say how to fix it, with an icon (not color alone), <code>aria-invalid</code> + <code>aria-describedby</code>.',
+      'Submit with errors: focus the first invalid field. The button is never disabled to signal errors.',
+    ]}
+  >
+    <div class="demo">
+      <div class="mb-6 flex items-center justify-end gap-3 text-sm text-muted">
+        Reserve message space
+        <button class="switch" role="switch" aria-checked="true" id="reserve-toggle" aria-label="Reserve message space"></button>
+      </div>
+      <form id="signup" class="mx-auto grid max-w-[420px] gap-4" novalidate>
+        <div class="field">
+          <label class="field-label" for="f-name">Full name</label>
+          <input class="input" id="f-name" name="name" autocomplete="name" required aria-describedby="f-name-msg" data-error="Enter your full name." />
+          <div class="field-message" id="f-name-msg"><span class="msg-help"></span><span class="msg-error"><CircleAlert aria-hidden="true" /><span></span></span></div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="f-email">Work email</label>
+          <input class="input" id="f-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="e.g. alex@company.com" required aria-describedby="f-email-msg" data-error="Enter an email like name@company.com." />
+          <div class="field-message" id="f-email-msg"><span class="msg-help">We’ll send the invite here.</span><span class="msg-error"><CircleAlert aria-hidden="true" /><span></span></span></div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="f-company">Company <span class="optional">(optional)</span></label>
+          <input class="input" id="f-company" name="company" autocomplete="organization" aria-describedby="f-company-msg" />
+          <div class="field-message" id="f-company-msg"><span class="msg-help"></span><span class="msg-error"><CircleAlert aria-hidden="true" /><span></span></span></div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="f-pass">Password</label>
+          <input class="input" id="f-pass" name="password" type="password" autocomplete="new-password" required minlength="8" aria-describedby="f-pass-msg" data-error="Use at least 8 characters." />
+          <div class="field-message" id="f-pass-msg"><span class="msg-help">At least 8 characters.</span><span class="msg-error"><CircleAlert aria-hidden="true" /><span></span></span></div>
+        </div>
+        <div class="pt-2">
+          <button class="btn btn-primary w-full" type="submit">Create account</button>
+        </div>
+      </form>
+    </div>
+  </Section>
+
+  <Section
+    id="select"
+    title="Select"
+    lead="The native look — arrow glued to the edge, gray list without radius or motion — is the clearest vibecoded tell."
+    rules={[
+      'Own chevron, inset 12px like the text; it rotates when open. Text never runs under it.',
+      'Panel 4px below, inner padding 4px, pill options with concentric radius (10 − 4 = 6). Selected = ✓, not just color.',
+      'Opens 160ms ease-out from the top, closes faster. Flips up when there’s no room below.',
+      'Keyboard: ↑ ↓ Home End, Enter/Space, Esc, and typeahead. In production use a headless library (<code>ng-primitives</code>, Radix…).',
+    ]}
+  >
+    <div class="demo grid gap-8 md:grid-cols-2">
+      <div class="field">
+        <span class="field-label flex items-center gap-1.5"><X class="size-3.5 text-muted" aria-hidden="true" /> Native</span>
+        <select class="native-select h-10 border border-border-input bg-raised text-fg">
+          <option value="" selected disabled>Select an option</option>
+          {characters.map((c) => <option>{c}</option>)}
+        </select>
+      </div>
+
+      <div class="field">
+        <span class="field-label flex items-center gap-1.5" id="char-label"><Check class="size-3.5 text-muted" aria-hidden="true" /> Character</span>
+        <div class="relative" data-select>
+          <button
+            type="button"
+            class="input select-trigger"
+            role="combobox"
+            aria-haspopup="listbox"
+            aria-expanded="false"
+            aria-controls="char-list"
+            aria-labelledby="char-label"
+          >
+            <span class="placeholder truncate" data-value>Select an option</span>
+            <ChevronDown class="chevron" aria-hidden="true" />
+          </button>
+          <ul class="listbox top-[calc(100%+4px)]" id="char-list" role="listbox" hidden tabindex="-1">
+            {characters.map((c, i) => (
+              <li class="option" role="option" id={`char-${i}`} aria-selected="false" data-value={c}>
+                <span class="truncate">{c}</span>
+                <Check class="check" aria-hidden="true" />
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="field-message"><span class="msg-help">Try the keyboard: type “g” to jump.</span></div>
+      </div>
+    </div>
+  </Section>
+
+  <Section
+    id="combobox"
+    title="Search & clear"
+    lead="The clear button lives inside the input, appears only when there’s a value, and stays quiet."
+    rules={[
+      'Search icon left (muted, 16px). Discreet × right — 14px icon in a 24px hit area — only with a value.',
+      'Clicking × clears, returns focus to the input and reopens suggestions.',
+      'Esc: first closes the panel, second clears. The native <code>type=search</code> × is hidden.',
+    ]}
+  >
+    <div class="demo">
+      <div class="mx-auto max-w-[420px]">
+        <div class="field">
+          <label class="field-label" for="city">Office city</label>
+          <div class="relative" data-combobox>
+            <Search class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
+            <input
+              id="city"
+              type="search"
+              class="input pr-16 pl-9"
+              placeholder="Search cities"
+              autocomplete="off"
+              role="combobox"
+              aria-expanded="false"
+              aria-controls="city-list"
+              aria-autocomplete="list"
+            />
+            <div class="absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-1">
+              <button type="button" class="clear-btn" aria-label="Clear search" tabindex="-1" hidden><X aria-hidden="true" /></button>
+              <ChevronDown class="cb-chevron size-4 text-muted transition-[rotate] duration-150" aria-hidden="true" />
+            </div>
+            <ul class="listbox top-[calc(100%+4px)]" id="city-list" role="listbox" hidden>
+              {cities.map((c, i) => (
+                <li class="option" role="option" id={`city-${i}`} aria-selected="false" data-value={c}>
+                  <span class="truncate" data-label>{c}</span>
+                  <Check class="check" aria-hidden="true" />
+                </li>
+              ))}
+              <li class="cb-empty px-2 py-3 text-sm text-muted" hidden>No cities match “<span></span>”</li>
+            </ul>
+          </div>
+          <div class="field-message"><span class="msg-help">Pick one from the list.</span></div>
+        </div>
+      </div>
+    </div>
+  </Section>
+
+  <Section
+    id="states"
+    title="Screen states"
+    lead="Every screen that shows data has four states. The empty one is your real welcome screen."
+    rules={[
+      'Loading: a skeleton shaped exactly like the content — not a spinner on a blank page.',
+      'Empty: what goes here, why it’s useful, and one action to start.',
+      'Error: what happened in plain words, and a retry.',
+    ]}
+  >
+    <div class="demo grid gap-6">
+      <div class="seg relative inline-grid w-fit grid-flow-col rounded-[10px] bg-fill-strong p-1" role="tablist" aria-label="Panel state">
+        <span class="seg-thumb absolute top-1 bottom-1 rounded-md bg-raised shadow-sm" aria-hidden="true"></span>
+        {['Loading', 'Empty', 'Error', 'Populated'].map((s, i) => (
+          <button class="seg-btn relative h-8 rounded-md px-3 text-sm font-medium text-muted transition-colors aria-selected:text-fg" role="tab" aria-selected={i === 3 ? 'true' : 'false'} data-state-tab={s.toLowerCase()}>{s}</button>
+        ))}
+      </div>
+
+      <div class="card min-h-[264px] p-2" id="state-panel">
+        <div data-panel="loading" hidden>
+          {[0, 1, 2].map(() => (
+            <div class="flex items-center gap-3 px-3 py-3">
+              <span class="skeleton size-9 flex-none rounded-lg"></span>
+              <span class="grid flex-1 gap-2">
+                <span class="skeleton h-3.5 w-1/3"></span>
+                <span class="skeleton h-3 w-1/4"></span>
+              </span>
+            </div>
+          ))}
+        </div>
+
+        <div data-panel="empty" class="grid min-h-[248px] place-items-center px-6 py-10 text-center" hidden>
+          <div class="grid justify-items-center gap-3">
+            <span class="grid size-12 place-items-center rounded-xl bg-fill-strong"><FolderPlus class="size-6" aria-hidden="true" /></span>
+            <p class="text-lg">No projects yet</p>
+            <p class="max-w-[40ch] text-muted">Projects keep files and people together. Create your first one to get started.</p>
+            <button class="btn btn-primary mt-2"><Plus aria-hidden="true" /> Create project</button>
+          </div>
+        </div>
+
+        <div data-panel="error" class="grid min-h-[248px] place-items-center px-6 py-10 text-center" hidden>
+          <div class="grid justify-items-center gap-3">
+            <span class="grid size-12 place-items-center rounded-xl bg-fill-strong"><CloudOff class="size-6" aria-hidden="true" /></span>
+            <p class="text-lg">Couldn’t load your projects</p>
+            <p class="max-w-[40ch] text-muted">Check your connection and try again. Nothing was lost.</p>
+            <button class="btn btn-secondary mt-2" data-retry>Try again</button>
+          </div>
+        </div>
+
+        <ul data-panel="populated">
+          {projects.map((p) => (
+            <li>
+              <a href="#states" class="flex items-center gap-3 rounded-lg px-3 py-3 transition-colors hover:bg-fill">
+                <span class="grid size-9 flex-none place-items-center rounded-lg bg-fill-strong"><Folder class="size-4" aria-hidden="true" /></span>
+                <span class="min-w-0 flex-1">
+                  <span class="block text-card font-medium">{p.name}</span>
+                  <span class="block text-sm text-muted">{p.meta}</span>
+                </span>
+                <ChevronRight class="size-4 text-muted" aria-hidden="true" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </Section>
+
+  <Section
+    id="dialog"
+    title="Confirm dialog"
+    lead="Only for actions that can’t be undone. Anything reversible gets an animated undo instead."
+    rules={[
+      'Title states the action, one sentence on the consequence, specific labels (“Delete account”, never “OK”).',
+      'Destructive button in red, focus on Cancel by default. Esc and backdrop close it.',
+      'Pops from 0.95 with a dimmed backdrop (stage the focus). Exit is shorter than entry.',
+    ]}
+  >
+    <div class="demo flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <p class="text-card font-medium">Delete account</p>
+        <p class="text-sm text-muted">Permanently remove your account and all its data.</p>
+      </div>
+      <button class="btn btn-danger" id="open-delete">Delete account…</button>
+    </div>
+
+    <dialog class="confirm-dialog" id="delete-dialog" aria-labelledby="dlg-title" aria-describedby="dlg-desc">
+      <div class="grid gap-4 p-6">
+        <span class="grid size-10 place-items-center rounded-full bg-danger/12 text-danger"><TriangleAlert class="size-5" aria-hidden="true" /></span>
+        <div class="grid gap-2">
+          <h3 class="text-lg" id="dlg-title">Delete your account?</h3>
+          <p class="text-muted" id="dlg-desc">Your 3 projects and 42 files will be deleted forever. This can’t be undone.</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 px-6 pb-6">
+        <button class="btn btn-ghost" data-cancel autofocus>Cancel</button>
+        <button class="btn btn-danger" data-confirm>Delete account</button>
+      </div>
+    </dialog>
+  </Section>
+</Layout>
+
+<style>
+  .native-select { width: 100%; padding: 0 4px; font-size: var(--text-base); border-radius: 0; }
+
+  :global(.reserve-off) .field-message { min-height: 0; display: block; }
+  :global(.reserve-off) .field-message > * { display: none; }
+  :global(.reserve-off) .field[data-invalid] .msg-error { display: flex; }
+  :global(.reserve-off) .field:not([data-invalid]) .msg-help { display: block; }
+  :global(.reserve-off) .field:not([data-invalid]) .msg-help:empty { display: none; }
+
+  .seg-thumb { transition: left 250ms var(--ease-in-out), width 250ms var(--ease-in-out); }
+  [data-panel]:not([hidden]) { animation: fade-in 180ms var(--ease-out); }
+
+  .cb-open :global(.cb-chevron) { rotate: 180deg; }
+
+  .confirm-dialog { width: min(440px, calc(100vw - 32px)); margin: auto; padding: 0; border-radius: 16px;
+                    background: var(--raised); color: var(--fg); border: 1px solid var(--divider); box-shadow: var(--shadow-pop); }
+  .confirm-dialog[open] { animation: pop-in 200ms var(--ease-out); }
+  .confirm-dialog[data-state='closing'] { animation: pop-out 130ms var(--ease-in) forwards; }
+  .confirm-dialog::backdrop { background: rgb(0 0 0 / .4); backdrop-filter: blur(4px); }
+  .confirm-dialog[open]::backdrop { animation: fade-in 200ms var(--ease-out); }
+  .confirm-dialog[data-state='closing']::backdrop { animation: fade-out 130ms var(--ease-in) forwards; }
+</style>
+
+<script>
+  import { animateOut, toast } from '../scripts/ui';
+
+  /* ───────── Form validation without layout shift ───────── */
+  const form = document.getElementById('signup') as HTMLFormElement;
+  const reserve = document.getElementById('reserve-toggle')!;
+  reserve.addEventListener('click', () => {
+    const on = reserve.getAttribute('aria-checked') !== 'true';
+    reserve.setAttribute('aria-checked', String(on));
+    form.classList.toggle('reserve-off', !on);
+  });
+
+  const validate = (input: HTMLInputElement) => {
+    const field = input.closest('.field') as HTMLElement;
+    const ok = input.checkValidity() && (!input.required || input.value.trim() !== '');
+    const err = field.querySelector('.msg-error span')!;
+    if (ok) {
+      delete field.dataset.invalid;
+      input.removeAttribute('aria-invalid');
+    } else {
+      err.textContent = input.dataset.error ?? 'Check this field.';
+      field.dataset.invalid = '';
+      input.setAttribute('aria-invalid', 'true');
+    }
+    return ok;
+  };
+  const inputs = [...form.querySelectorAll<HTMLInputElement>('input')];
+  inputs.forEach((input) => {
+    input.addEventListener('blur', () => { if (input.value || input.dataset.touched) validate(input); input.dataset.touched = '1'; });
+    input.addEventListener('input', () => { if (input.getAttribute('aria-invalid')) validate(input); });
+  });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const invalid = inputs.filter((i) => !validate(i));
+    if (invalid.length) { invalid[0].focus(); return; }
+    toast('Account created — check your inbox.');
+    form.reset();
+    inputs.forEach((i) => delete i.dataset.touched);
+  });
+
+  /* ───────── Custom select (listbox) ───────── */
+  document.querySelectorAll<HTMLElement>('[data-select]').forEach((root) => {
+    const trigger = root.querySelector<HTMLButtonElement>('.select-trigger')!;
+    const list = root.querySelector<HTMLElement>('.listbox')!;
+    const valueEl = root.querySelector<HTMLElement>('[data-value]')!;
+    const opts = [...list.querySelectorAll<HTMLElement>('.option')];
+    let active = -1, selected = -1, typed = '', typedTimer = 0;
+
+    const highlight = (i: number) => {
+      opts.forEach((o) => delete o.dataset.highlighted);
+      active = Math.max(0, Math.min(i, opts.length - 1));
+      opts[active].dataset.highlighted = '';
+      trigger.setAttribute('aria-activedescendant', opts[active].id);
+      opts[active].scrollIntoView({ block: 'nearest' });
+    };
+    const isOpen = () => trigger.getAttribute('aria-expanded') === 'true';
+    const open = () => {
+      if (isOpen()) return;
+      const r = trigger.getBoundingClientRect();
+      const up = innerHeight - r.bottom < 300 && r.top > 300;
+      list.dataset.side = up ? 'top' : 'bottom';
+      list.style.top = up ? 'auto' : '';
+      list.style.bottom = up ? 'calc(100% + 4px)' : '';
+      list.hidden = false;
+      list.dataset.state = 'open';
+      trigger.setAttribute('aria-expanded', 'true');
+      highlight(selected >= 0 ? selected : 0);
+    };
+    const close = () => {
+      if (!isOpen()) return;
+      trigger.setAttribute('aria-expanded', 'false');
+      trigger.removeAttribute('aria-activedescendant');
+      animateOut(list, () => { if (isOpen()) return; list.hidden = true; delete list.dataset.state; });
+    };
+    const choose = (i: number) => {
+      selected = i;
+      opts.forEach((o, j) => o.setAttribute('aria-selected', String(j === i)));
+      valueEl.textContent = opts[i].dataset.value!;
+      valueEl.classList.remove('placeholder');
+      close();
+      trigger.focus();
+    };
+
+    trigger.addEventListener('click', () => (isOpen() ? close() : open()));
+    trigger.addEventListener('keydown', (e) => {
+      const k = e.key;
+      if (!isOpen()) {
+        if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(k)) { e.preventDefault(); open(); }
+        return;
+      }
+      if (k === 'ArrowDown') { e.preventDefault(); highlight(active + 1); }
+      else if (k === 'ArrowUp') { e.preventDefault(); highlight(active - 1); }
+      else if (k === 'Home') { e.preventDefault(); highlight(0); }
+      else if (k === 'End') { e.preventDefault(); highlight(opts.length - 1); }
+      else if (k === 'Enter' || k === ' ') { e.preventDefault(); choose(active); }
+      else if (k === 'Escape') { e.preventDefault(); close(); }
+      else if (k === 'Tab') { close(); }
+      else if (k.length === 1) {
+        typed += k.toLowerCase();
+        clearTimeout(typedTimer);
+        typedTimer = window.setTimeout(() => (typed = ''), 600);
+        const i = opts.findIndex((o) => o.dataset.value!.toLowerCase().startsWith(typed));
+        if (i >= 0) highlight(i);
+      }
+    });
+    list.addEventListener('pointermove', (e) => {
+      const o = (e.target as HTMLElement).closest<HTMLElement>('.option');
+      if (o && !('highlighted' in o.dataset)) highlight(opts.indexOf(o));
+    });
+    list.addEventListener('click', (e) => {
+      const o = (e.target as HTMLElement).closest<HTMLElement>('.option');
+      if (o) choose(opts.indexOf(o));
+    });
+    document.addEventListener('pointerdown', (e) => { if (!root.contains(e.target as Node)) close(); });
+  });
+
+  /* ───────── Combobox with discreet clear button ───────── */
+  document.querySelectorAll<HTMLElement>('[data-combobox]').forEach((root) => {
+    const input = root.querySelector<HTMLInputElement>('input')!;
+    const list = root.querySelector<HTMLElement>('.listbox')!;
+    const clear = root.querySelector<HTMLButtonElement>('.clear-btn')!;
+    const empty = root.querySelector<HTMLElement>('.cb-empty')!;
+    const opts = [...list.querySelectorAll<HTMLElement>('.option')];
+    let visible = opts, active = -1;
+
+    const isOpen = () => input.getAttribute('aria-expanded') === 'true';
+    const highlight = (i: number) => {
+      opts.forEach((o) => delete o.dataset.highlighted);
+      if (!visible.length) { active = -1; input.removeAttribute('aria-activedescendant'); return; }
+      active = (i + visible.length) % visible.length;
+      visible[active].dataset.highlighted = '';
+      input.setAttribute('aria-activedescendant', visible[active].id);
+      visible[active].scrollIntoView({ block: 'nearest' });
+    };
+    const filter = () => {
+      const q = input.value.trim().toLowerCase();
+      visible = [];
+      for (const o of opts) {
+        const label = o.dataset.value!;
+        const idx = q ? label.toLowerCase().indexOf(q) : -1;
+        const match = !q || idx >= 0;
+        o.hidden = !match;
+        const span = o.querySelector('[data-label]')!;
+        span.innerHTML = '';
+        if (match && idx >= 0) {
+          const strong = document.createElement('strong');
+          strong.className = 'font-semibold';
+          strong.textContent = label.slice(idx, idx + q.length);
+          span.append(label.slice(0, idx), strong, label.slice(idx + q.length));
+        } else span.textContent = label;
+        if (match) visible.push(o);
+      }
+      empty.hidden = visible.length > 0;
+      empty.querySelector('span')!.textContent = input.value.trim();
+      clear.hidden = input.value.length === 0;
+      active = -1;
+    };
+    const open = () => {
+      if (isOpen()) return;
+      list.hidden = false;
+      list.dataset.state = 'open';
+      input.setAttribute('aria-expanded', 'true');
+      root.classList.add('cb-open');
+    };
+    const close = () => {
+      if (!isOpen()) return;
+      input.setAttribute('aria-expanded', 'false');
+      input.removeAttribute('aria-activedescendant');
+      root.classList.remove('cb-open');
+      animateOut(list, () => { if (isOpen()) return; list.hidden = true; delete list.dataset.state; });
+    };
+    const choose = (o: HTMLElement) => {
+      input.value = o.dataset.value!;
+      opts.forEach((x) => x.setAttribute('aria-selected', String(x === o)));
+      filter();
+      close();
+    };
+
+    input.addEventListener('focus', () => { filter(); open(); });
+    input.addEventListener('input', () => { filter(); open(); });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); open(); highlight(active + 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); open(); highlight(active - 1); }
+      else if (e.key === 'Enter' && isOpen() && active >= 0) { e.preventDefault(); choose(visible[active]); }
+      else if (e.key === 'Escape') {
+        e.preventDefault();
+        if (isOpen()) close();
+        else { input.value = ''; filter(); }
+      }
+    });
+    clear.addEventListener('click', () => {
+      input.value = '';
+      opts.forEach((x) => x.setAttribute('aria-selected', 'false'));
+      filter();
+      input.focus();
+      open();
+    });
+    list.addEventListener('pointerdown', (e) => e.preventDefault()); // keep focus in the input
+    list.addEventListener('click', (e) => {
+      const o = (e.target as HTMLElement).closest<HTMLElement>('.option');
+      if (o) choose(o);
+    });
+    input.addEventListener('blur', () => close());
+  });
+
+  /* ───────── Screen states with a sliding segmented control ───────── */
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-state-tab]')];
+  const thumb = document.querySelector<HTMLElement>('.seg-thumb')!;
+  const panels = [...document.querySelectorAll<HTMLElement>('[data-panel]')];
+  const moveThumb = (t: HTMLElement) => { thumb.style.left = `${t.offsetLeft}px`; thumb.style.width = `${t.offsetWidth}px`; };
+  const show = (state: string) => {
+    tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.stateTab === state)));
+    moveThumb(tabs.find((t) => t.dataset.stateTab === state)!);
+    panels.forEach((p) => (p.hidden = p.dataset.panel !== state));
+  };
+  tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.stateTab!)));
+  document.querySelector('[data-retry]')!.addEventListener('click', () => {
+    show('loading');
+    setTimeout(() => show('populated'), 1200);
+  });
+  requestAnimationFrame(() => moveThumb(tabs.find((t) => t.getAttribute('aria-selected') === 'true')!));
+  document.fonts?.ready.then(() => moveThumb(tabs.find((t) => t.getAttribute('aria-selected') === 'true')!));
+
+  /* ───────── Confirm dialog ───────── */
+  const dlg = document.getElementById('delete-dialog') as HTMLDialogElement;
+  const closeDlg = () => animateOut(dlg, () => { dlg.close(); delete dlg.dataset.state; });
+  document.getElementById('open-delete')!.addEventListener('click', () => dlg.showModal());
+  dlg.addEventListener('cancel', (e) => { e.preventDefault(); closeDlg(); });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) closeDlg(); });
+  dlg.querySelector('[data-cancel]')!.addEventListener('click', closeDlg);
+  dlg.querySelector('[data-confirm]')!.addEventListener('click', () => { closeDlg(); toast('Account deleted (demo — nothing happened).'); });
+</script>

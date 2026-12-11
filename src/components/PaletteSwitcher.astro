@@ -1,0 +1,43 @@
+---
+import { Palette } from '@lucide/astro';
+import { palettes } from '../data/nav';
+
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+---
+
+{
+  compact ? (
+    <button class="btn btn-ghost btn-icon" data-palette-cycle aria-label="Switch palette" title="Switch palette">
+      <Palette aria-hidden="true" />
+    </button>
+  ) : (
+    <button class="btn btn-ghost h-11 w-full justify-between px-3" data-palette-cycle aria-label="Switch palette">
+      <span class="flex items-center gap-2 text-muted">
+        <Palette aria-hidden="true" />
+        <span>Palette</span>
+      </span>
+      <span class="flex items-center gap-2">
+        {palettes.map((p) => (
+          <span class="palette-current items-center gap-2" data-for={p.id}>
+            <span class="text-fg">{p.name}</span>
+            <span class="flex -space-x-1" aria-hidden="true">
+              {p.swatches.map((c) => (
+                <span class="size-3.5 rounded-full ring-2 ring-raised" style={`background:${c}`} />
+              ))}
+            </span>
+          </span>
+        ))}
+      </span>
+    </button>
+  )
+}
+
+<style>
+  .palette-current { display: none; }
+  :global(html[data-palette='riso']) .palette-current[data-for='riso'],
+  :global(html[data-palette='forest']) .palette-current[data-for='forest'],
+  :global(html[data-palette='mono']) .palette-current[data-for='mono'] { display: flex; }
+</style>

@@ -1,0 +1,171 @@
+---
+import { Search, Shapes } from '@lucide/astro';
+import { nav, hrefFor } from '../data/nav';
+import PaletteSwitcher from './PaletteSwitcher.astro';
+
+interface Props {
+  current: string;
+}
+const { current } = Astro.props;
+---
+
+<div id="sidebar-backdrop" class="fixed inset-0 z-40 bg-black/40 lg:hidden" hidden></div>
+
+<aside
+  id="sidebar"
+  class="sidebar fixed inset-y-0 left-0 z-50 flex w-[min(80vw,288px)] flex-col bg-canvas lg:w-72"
+  aria-label="Examples"
+>
+  <div class="flex h-16 flex-none items-center gap-2 px-6">
+    <Shapes class="size-5 text-accent" aria-hidden="true" />
+    <a href="/" class="text-base font-medium tracking-[-0.01em]">Ultimate UI</a>
+    <span class="text-sm text-muted">playground</span>
+  </div>
+
+  <div class="flex-none px-4 pb-4">
+    <button
+      class="search-trigger flex h-10 w-full items-center gap-2 rounded-lg border border-line bg-raised pr-2 pl-3 text-muted transition-colors hover:border-border-input"
+      data-open-search
+    >
+      <Search class="size-4" aria-hidden="true" />
+      <span class="text-card">Search</span>
+      <span class="ml-auto flex gap-1" aria-hidden="true">
+        <kbd class="kbd" data-mod-key>Ctrl</kbd><kbd class="kbd">K</kbd>
+      </span>
+    </button>
+  </div>
+
+  <nav class="sidebar-nav flex-1 overflow-y-auto px-4 pb-8" aria-label="All examples">
+    {
+      nav.map((group) => (
+        <div class="mt-6 first:mt-2">
+          <p class="section-label px-3 pb-2">{group.title}</p>
+          <ul class="grid gap-0.5">
+            {group.items.map((item) => (
+              <li>
+                <a
+                  href={hrefFor(group, item)}
+                  class="nav-link flex h-8 items-center rounded-md px-3 text-card text-muted transition-colors hover:bg-fill hover:text-fg"
+                  data-nav-link
+                  data-page={group.href}
+                  data-id={item.id}
+                  aria-current={undefined}
+                >
+                  {item.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </nav>
+
+  <div class="flex-none px-4 py-4">
+    <PaletteSwitcher />
+  </div>
+</aside>
+
+<style>
+  .sidebar { view-transition-name: sidebar; }
+  .sidebar-nav { scrollbar-width: thin; scrollbar-color: var(--fill-strong) transparent; }
+  .nav-link[aria-current='location'] {
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    color: var(--fg);
+    font-weight: 500;
+  }
+  @media (max-width: 1023px) {
+    .sidebar { translate: -100% 0; visibility: hidden; box-shadow: var(--shadow-pop);
+               transition: translate 200ms var(--ease-in), visibility 0s 200ms; }
+    .sidebar[data-open] { translate: 0 0; visibility: visible;
+                          transition: translate 300ms var(--ease-out), visibility 0s; }
+    .sidebar[data-dragging] { transition: none; }
+  }
+  #sidebar-backdrop:not([hidden]) { animation: fade-in 200ms var(--ease-out); }
+  #sidebar-backdrop[data-state='closing'] { animation: fade-out 150ms var(--ease-in) forwards; }
+</style>
+
+<script>
+  import { animateOut, isMac } from '../scripts/ui';
+
+  const sidebar = document.getElementById('sidebar')!;
+  const backdrop = document.getElementById('sidebar-backdrop')!;
+  const nav = sidebar.querySelector<HTMLElement>('.sidebar-nav')!;
+
+  if (isMac()) document.querySelectorAll('[data-mod-key]').forEach((k) => (k.textContent = '⌘'));
+
+  // Keep the sidebar scroll position across page navigations.
+  nav.scrollTop = Number(sessionStorage.getItem('sidebar-scroll') ?? 0);
+  addEventListener('pagehide', () => sessionStorage.setItem('sidebar-scroll', String(nav.scrollTop)));
+
+  /* ───── Scroll spy: mark the section in view ───── */
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]')];
+  const page = location.pathname.replace(/\/$/, '') || '/';
+  const pageLinks = links.filter((l) => (l.dataset.page!.replace(/\/$/, '') || '/') === page);
+  const setCurrent = (id: string) => {
+    links.forEach((l) => l.removeAttribute('aria-current'));
+    const link = pageLinks.find((l) => l.dataset.id === id);
+    if (!link) return;
+    link.setAttribute('aria-current', 'location');
+    const r = link.getBoundingClientRect();
+    const nr = nav.getBoundingClientRect();
+    if (r.top < nr.top + 40 || r.bottom > nr.bottom - 40) link.scrollIntoView({ block: 'nearest' });
+  };
+  const sections = [...document.querySelectorAll<HTMLElement>('[data-section]')];
+  const visible = new Map<string, number>();
+  const spy = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((e) => visible.set(e.target.id, e.isIntersecting ? e.intersectionRatio : 0));
+      const first = sections.find((s) => (visible.get(s.id) ?? 0) > 0);
+      if (first) setCurrent(first.id);
+    },
+    { rootMargin: '-20% 0px -55% 0px', threshold: [0, 0.01] },
+  );
+  sections.forEach((s) => spy.observe(s));
+  if (sections[0]) setCurrent(location.hash.slice(1) || sections[0].id);
+
+  /* ───── Mobile drawer ───── */
+  const menuBtn = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const open = () => {
+    sidebar.dataset.open = '';
+    backdrop.hidden = false;
+    menuBtn?.setAttribute('aria-expanded', 'true');
+    sidebar.querySelector<HTMLElement>('[data-open-search]')?.focus({ preventScroll: true });
+  };
+  const close = (returnFocus = true) => {
+    if (!('open' in sidebar.dataset)) return;
+    delete sidebar.dataset.open;
+    menuBtn?.setAttribute('aria-expanded', 'false');
+    animateOut(backdrop, () => { backdrop.hidden = true; delete backdrop.dataset.state; });
+    if (returnFocus) menuBtn?.focus();
+  };
+  menuBtn?.addEventListener('click', () => ('open' in sidebar.dataset ? close() : open()));
+  backdrop.addEventListener('click', () => close());
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && 'open' in sidebar.dataset) close(); });
+  sidebar.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('[data-nav-link]')) close(false);
+  });
+
+  // Fling to close: a quick flick left closes it, even if it barely moved.
+  let startX = 0, lastX = 0, lastT = 0, velocity = 0, dragging = false;
+  sidebar.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' || !('open' in sidebar.dataset)) return;
+    dragging = true; startX = lastX = e.clientX; lastT = e.timeStamp; velocity = 0;
+  });
+  addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = Math.min(0, e.clientX - startX);
+    if (Math.abs(dx) > 6) sidebar.dataset.dragging = '';
+    velocity = (e.clientX - lastX) / Math.max(1, e.timeStamp - lastT) * 1000;
+    lastX = e.clientX; lastT = e.timeStamp;
+    if ('dragging' in sidebar.dataset) sidebar.style.translate = `${dx}px 0`;
+  });
+  addEventListener('pointerup', (e) => {
+    if (!dragging) return;
+    dragging = false;
+    const dx = e.clientX - startX;
+    delete sidebar.dataset.dragging;
+    sidebar.style.translate = '';
+    if (velocity < -500 || dx < -sidebar.offsetWidth * 0.4) close();
+  });
+</script>

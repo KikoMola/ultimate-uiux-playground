@@ -1,11 +1,330 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
+import Section from '../components/Section.astro';
+import { Check, X, ArrowRight, Play, CircleCheck, CircleX, Bell } from '@lucide/astro';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const scale = [
+  { token: 'text-hero', px: '56', sample: 'Ship calm software', use: 'Landing hero only — above the scale' },
+  { token: 'text-2xl', px: '31', sample: 'Page title', use: 'One per page' },
+  { token: 'text-xl', px: '25', sample: 'Section heading', use: 'Sections' },
+  { token: 'text-lg', px: '20', sample: 'Card title', use: 'Cards, subheadings' },
+  { token: 'text-base', px: '16', sample: 'Body text that people actually read.', use: 'Body, inputs, most UI' },
+  { token: 'text-sm', px: '12.8', sample: 'Captions, labels, metadata', use: 'Labels, table headers' },
+];
+
+const spacing = [4, 8, 12, 16, 24, 32, 48, 64, 96];
+
+const pairs = [
+  { fg: '--fg', bg: '--canvas', label: 'Text on canvas', min: 4.5 },
+  { fg: '--muted', bg: '--canvas', label: 'Muted on canvas', min: 4.5 },
+  { fg: '--muted', bg: '--surface', label: 'Muted on surface', min: 4.5 },
+  { fg: '--muted', bg: '--raised', label: 'Placeholder on input', min: 4.5 },
+  { fg: '--on-accent', bg: '--accent', label: 'Button label on accent', min: 4.5 },
+  { fg: '--danger', bg: '--canvas', label: 'Error text', min: 4.5 },
+  { fg: '--border-input', bg: '--raised', label: 'Input border (UI part)', min: 3 },
+];
 ---
 
 <Layout>
-	<Welcome />
+  <Section
+    id="hierarchy"
+    title="Visual hierarchy"
+    lead="Make the most important thing look the most important. If everything is loud, nothing is."
+    rules={[
+      'One headline, one primary button, everything else quieter.',
+      'Squint test: blur your eyes — the first thing you see should be the most important.',
+      'Quieter = smaller <em>or</em> muted <em>or</em> lighter. One of them is usually enough.',
+    ]}
+  >
+    <div class="grid gap-6 md:grid-cols-2">
+      <figure class="grid gap-3">
+        <figcaption class="section-label flex items-center gap-1.5"><X class="size-3.5" aria-hidden="true" /> Everything loud</figcaption>
+        <div class="demo grid content-start gap-3 !p-6">
+          <p class="text-lg font-semibold">Analytics for teams</p>
+          <p class="text-lg font-semibold">Track every metric in real time.</p>
+          <p class="text-lg font-semibold">Free for 14 days.</p>
+          <div class="flex flex-wrap gap-2 pt-2">
+            <button class="btn btn-primary">Start trial</button>
+            <button class="btn btn-primary">See pricing</button>
+            <button class="btn btn-primary">Book demo</button>
+          </div>
+        </div>
+      </figure>
+      <figure class="grid gap-3">
+        <figcaption class="section-label flex items-center gap-1.5"><Check class="size-3.5" aria-hidden="true" /> One clear hierarchy</figcaption>
+        <div class="demo grid content-start gap-3 !p-6">
+          <p class="text-sm text-muted">Analytics for teams</p>
+          <p class="text-xl">Track every metric in real time.</p>
+          <p class="text-muted">Free for 14 days. No card needed.</p>
+          <div class="flex flex-wrap items-center gap-2 pt-2">
+            <button class="btn btn-primary">Start trial <ArrowRight aria-hidden="true" /></button>
+            <button class="btn btn-ghost">See pricing</button>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </Section>
+
+  <Section
+    id="type-scale"
+    title="Type scale"
+    lead="A fixed set of sizes, each 1.25× the previous. Five steps for the whole product — plus a hero size for landings."
+    rules={[
+      'Ratio 1.25, at most 5 sizes. No size is invented on the spot.',
+      'Hierarchy comes from size, color and position before weight.',
+      'Text inside cards and button labels sit 1px under the surrounding text (<code>text-card</code> = 15px).',
+    ]}
+  >
+    <div class="demo !p-0">
+      <ul>
+        {
+          scale.map((s) => (
+            <li class="grid items-baseline gap-2 px-6 py-5 sm:grid-cols-[140px_1fr] [&+li]:border-t [&+li]:border-line">
+              <div class="font-mono text-sm text-muted">
+                {s.token}
+                <span class="block">{s.px}px</span>
+              </div>
+              <div class="min-w-0">
+                <p class={`${s.token} truncate`}>{s.sample}</p>
+                <p class="mt-1 text-sm text-muted">{s.use}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </Section>
+
+  <Section
+    id="typography"
+    title="Type details"
+    lead="Weights, tracking and line breaks are where vibecoded text gives itself away."
+    rules={[
+      '400 for text, 400–500 for headings. Never italic headings.',
+      'The bigger the text, the tighter the letter-spacing and line height.',
+      '<code>text-wrap: balance</code> on headings — no single word alone on the last line.',
+      'At most two families: one sans for text, one for headings (here: Geist for both).',
+    ]}
+  >
+    <div class="grid gap-6 md:grid-cols-2">
+      <figure class="grid gap-3">
+        <figcaption class="section-label flex items-center gap-1.5"><X class="size-3.5" aria-hidden="true" /> Bold, italic, loose</figcaption>
+        <div class="demo !p-6">
+          <p class="text-[40px] leading-[1.4] font-bold tracking-normal">
+            Build <em class="font-serif">beautifully</em> together
+          </p>
+        </div>
+      </figure>
+      <figure class="grid gap-3">
+        <figcaption class="section-label flex items-center gap-1.5"><Check class="size-3.5" aria-hidden="true" /> 500, upright, tight</figcaption>
+        <div class="demo !p-6">
+          <p class="text-[40px] leading-[1.05] font-medium tracking-[-0.03em]">Build beautifully together</p>
+        </div>
+      </figure>
+    </div>
+
+    <div class="demo mt-6">
+      <div class="flex items-center justify-between gap-4">
+        <p class="section-label">Line breaks</p>
+        <label class="flex items-center gap-3 text-sm text-muted">
+          <code class="font-mono">text-wrap: balance</code>
+          <button class="switch" role="switch" aria-checked="true" id="balance-toggle" aria-label="Toggle text-wrap balance"></button>
+        </label>
+      </div>
+      <h3 id="balance-demo" class="mt-6 max-w-[540px] text-2xl" style="text-wrap: balance">
+        Forms that never jump when an error appears on blur
+      </h3>
+    </div>
+  </Section>
+
+  <Section
+    id="spacing"
+    title="Spacing & whitespace"
+    lead="Every gap is a multiple of 8 (4 inside tight components). Space is a design element, not leftover room."
+    rules={[
+      'Only tokens: 4, 8, 12, 16, 24, 32, 48, 64, 96. Never 13px, 17px or 22px.',
+      'The gap between groups is at least 2× the gap inside them.',
+      'When in doubt, double the space between sections.',
+    ]}
+  >
+    <div class="demo">
+      <ul class="grid gap-3">
+        {
+          spacing.map((s) => (
+            <li class="grid grid-cols-[48px_1fr] items-center gap-4">
+              <span class="tabular font-mono text-sm text-muted">{s}</span>
+              <span class="h-3 rounded-sm bg-accent/80" style={`width:${s * 4}px; max-width:100%`} />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="mt-6 grid gap-6 md:grid-cols-2">
+      <figure class="grid gap-3">
+        <figcaption class="section-label flex items-center gap-1.5"><X class="size-3.5" aria-hidden="true" /> Cramped</figcaption>
+        <div class="demo !p-2">
+          <div class="grid gap-1">
+            {['Invoices', 'Customers', 'Reports'].map((t) => (
+              <div class="card !rounded-md p-2">
+                <p class="text-card font-medium">{t}</p>
+                <p class="text-sm text-muted">Updated 2 minutes ago</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </figure>
+      <figure class="grid gap-3">
+        <figcaption class="section-label flex items-center gap-1.5"><Check class="size-3.5" aria-hidden="true" /> Breathing</figcaption>
+        <div class="demo !p-6">
+          <div class="grid gap-4">
+            {['Invoices', 'Customers', 'Reports'].map((t) => (
+              <div class="card p-4">
+                <p class="text-card font-medium">{t}</p>
+                <p class="mt-1 text-sm text-muted">Updated 2 minutes ago</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </figure>
+    </div>
+  </Section>
+
+  <Section
+    id="color"
+    title="One accent & contrast"
+    lead="Neutrals do 90% of the work; the accent marks what you want clicked. Every pair below is measured live for the current palette — switch it and watch."
+    rules={[
+      'One accent, only for actions and active states. No decorative gradients.',
+      'Every text ≥ 4.5:1 (muted and placeholders included); UI parts like input borders ≥ 3:1.',
+      'Same formula as <code>scripts/contrast.mjs</code> in the skill.',
+    ]}
+  >
+    <div class="grid gap-6 md:grid-cols-[1fr_1.2fr]">
+      <div class="demo grid content-start gap-4 !p-6">
+        <div class="flex items-center gap-3">
+          <span class="grid size-10 place-items-center rounded-lg bg-fill-strong"><Bell class="size-5" aria-hidden="true" /></span>
+          <div>
+            <p class="text-card font-medium">Weekly digest</p>
+            <p class="text-sm text-muted">Every Monday at 9:00</p>
+          </div>
+        </div>
+        <p class="text-muted">Get a summary of what changed in your projects. Only the button uses the accent.</p>
+        <div class="flex gap-2">
+          <button class="btn btn-primary">Subscribe</button>
+          <button class="btn btn-ghost">Not now</button>
+        </div>
+      </div>
+
+      <div class="demo !p-0">
+        <ul id="contrast-list">
+          {
+            pairs.map((p) => (
+              <li
+                class="flex items-center gap-4 px-5 py-3 [&+li]:border-t [&+li]:border-line"
+                data-fg={p.fg}
+                data-bg={p.bg}
+                data-min={p.min}
+              >
+                <span
+                  class="grid size-9 flex-none place-items-center rounded-md border border-line text-card font-medium"
+                  style={`background:var(${p.bg}); color:var(${p.fg})`}
+                >
+                  Aa
+                </span>
+                <span class="min-w-0 flex-1">
+                  <span class="block truncate text-card">{p.label}</span>
+                  <span class="block font-mono text-sm text-muted">min {p.min}:1</span>
+                </span>
+                <span class="tabular text-card font-medium" data-ratio>—</span>
+                <span class="pass hidden text-success" aria-label="Pass"><CircleCheck class="size-4" /></span>
+                <span class="fail hidden text-danger" aria-label="Fail"><CircleX class="size-4" /></span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </Section>
+
+  <Section
+    id="optical"
+    title="Optical alignment"
+    lead="A triangle's weight sits on its left side. Centered by the box, it looks off; nudged right, it looks centered."
+    rules={[
+      'Play icons: nudge right ~5–10% of their width (here 3px on a 32px icon).',
+      'Design for eyes, not rulers. Toggle the guides to see the difference.',
+    ]}
+  >
+    <div class="demo">
+      <div class="flex justify-end">
+        <label class="flex items-center gap-3 text-sm text-muted">
+          Guides
+          <button class="switch" role="switch" aria-checked="false" id="guides-toggle" aria-label="Show guides"></button>
+        </label>
+      </div>
+      <div class="mt-4 grid grid-cols-2 gap-6 text-center">
+        {[{ label: 'Mathematical', nudge: false }, { label: 'Optical', nudge: true }].map((v) => (
+          <figure class="grid justify-items-center gap-4">
+            <div class="relative grid size-24 place-items-center rounded-full bg-accent text-on-accent">
+              <span class="guides pointer-events-none absolute inset-0 hidden" aria-hidden="true">
+                <span class="absolute top-0 bottom-0 left-1/2 w-px bg-on-accent/60" />
+                <span class="absolute top-1/2 right-0 left-0 h-px bg-on-accent/60" />
+              </span>
+              <Play class={`size-8 fill-current ${v.nudge ? 'translate-x-[3px]' : ''}`} aria-hidden="true" />
+            </div>
+            <figcaption class="text-sm text-muted">{v.label}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </Section>
 </Layout>
+
+<script>
+  /* text-wrap balance toggle */
+  const balance = document.getElementById('balance-toggle')!;
+  const heading = document.getElementById('balance-demo')!;
+  balance.addEventListener('click', () => {
+    const on = balance.getAttribute('aria-checked') !== 'true';
+    balance.setAttribute('aria-checked', String(on));
+    heading.style.setProperty('text-wrap', on ? 'balance' : 'wrap');
+  });
+
+  /* optical guides */
+  const guides = document.getElementById('guides-toggle')!;
+  guides.addEventListener('click', () => {
+    const on = guides.getAttribute('aria-checked') !== 'true';
+    guides.setAttribute('aria-checked', String(on));
+    document.querySelectorAll('.guides').forEach((g) => g.classList.toggle('hidden', !on));
+  });
+
+  /* live contrast — same math as scripts/contrast.mjs */
+  const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+  const toRgb = (color: string) => {
+    ctx.clearRect(0, 0, 1, 1);
+    ctx.fillStyle = color;
+    ctx.fillRect(0, 0, 1, 1);
+    return [...ctx.getImageData(0, 0, 1, 1).data];
+  };
+  const lum = ([r, g, b]: number[]) => {
+    const ch = (v: number) => { const s = v / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; };
+    return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b);
+  };
+  const ratio = (fg: string, bg: string) => {
+    const [a, b] = [lum(toRgb(fg)), lum(toRgb(bg))].sort((x, y) => y - x);
+    return (a + 0.05) / (b + 0.05);
+  };
+  const measure = () => {
+    const cs = getComputedStyle(document.documentElement);
+    document.querySelectorAll<HTMLElement>('#contrast-list li').forEach((li) => {
+      const r = ratio(cs.getPropertyValue(li.dataset.fg!).trim(), cs.getPropertyValue(li.dataset.bg!).trim());
+      const ok = r >= Number(li.dataset.min);
+      li.querySelector('[data-ratio]')!.textContent = `${r.toFixed(2)}:1`;
+      li.querySelector('.pass')!.classList.toggle('hidden', !ok);
+      li.querySelector('.fail')!.classList.toggle('hidden', ok);
+    });
+  };
+  measure();
+  document.addEventListener('palettechange', () => requestAnimationFrame(measure));
+</script>

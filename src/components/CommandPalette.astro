@@ -1,0 +1,256 @@
+---
+import { Search, X, CornerDownLeft, Hash, Palette, SearchX } from '@lucide/astro';
+import { nav, hrefFor, palettes } from '../data/nav';
+
+const entries = [
+  ...nav.flatMap((g) =>
+    g.items.map((i) => ({
+      kind: 'link',
+      group: g.title,
+      title: i.title,
+      href: hrefFor(g, i),
+      page: g.href,
+      id: i.id,
+      text: `${i.title} ${g.title} ${i.keywords}`.toLowerCase(),
+    })),
+  ),
+  ...palettes.map((p) => ({
+    kind: 'palette',
+    group: 'Palette',
+    title: `Switch to ${p.name}`,
+    href: '',
+    page: '',
+    id: p.id,
+    text: `palette theme color dark light ${p.name}`.toLowerCase(),
+  })),
+];
+---
+
+<dialog id="cmdk" class="cmdk" aria-label="Search examples">
+  <div class="relative flex h-14 items-center">
+    <Search class="pointer-events-none absolute left-4 size-4 text-muted" aria-hidden="true" />
+    <input
+      id="cmdk-input"
+      type="search"
+      class="h-full w-full bg-transparent pr-24 pl-11 text-base text-fg outline-none placeholder:text-muted"
+      placeholder="Search examples…"
+      autocomplete="off"
+      spellcheck="false"
+      role="combobox"
+      aria-expanded="true"
+      aria-controls="cmdk-list"
+      aria-autocomplete="list"
+    />
+    <div class="absolute right-3 flex items-center gap-2">
+      <button class="clear-btn" id="cmdk-clear" aria-label="Clear search" tabindex="-1" hidden>
+        <X aria-hidden="true" />
+      </button>
+      <kbd class="kbd">Esc</kbd>
+    </div>
+  </div>
+
+  <div class="border-t border-line"></div>
+
+  <div class="max-h-[min(420px,60vh)] overflow-y-auto p-2" id="cmdk-scroll">
+    <ul id="cmdk-list" role="listbox" aria-label="Results">
+      {
+        entries.map((e) => (
+          <li
+            role="option"
+            class="cmdk-option"
+            id={`cmdk-${e.kind}-${e.id}`}
+            data-kind={e.kind}
+            data-group={e.group}
+            data-href={e.href}
+            data-page={e.page}
+            data-id={e.id}
+            data-text={e.text}
+          >
+            {e.kind === 'palette' ? (
+              <Palette class="size-4 flex-none text-muted" aria-hidden="true" />
+            ) : (
+              <Hash class="size-4 flex-none text-muted" aria-hidden="true" />
+            )}
+            <span class="truncate">{e.title}</span>
+            <CornerDownLeft class="enter-hint ml-auto size-4 flex-none text-muted" aria-hidden="true" />
+          </li>
+        ))
+      }
+    </ul>
+
+    <div id="cmdk-empty" class="grid justify-items-center gap-2 px-6 py-12 text-center" hidden>
+      <SearchX class="size-6 text-muted" aria-hidden="true" />
+      <p class="text-fg">No results for “<span id="cmdk-empty-q"></span>”</p>
+      <p class="text-sm text-muted">Try “button”, “glass”, “undo” or a palette name.</p>
+      <button class="btn btn-secondary btn-sm mt-2" id="cmdk-empty-clear">Clear search</button>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-4 border-t border-line px-4 py-3 text-sm text-muted">
+    <span class="flex items-center gap-1.5"><kbd class="kbd">↑</kbd><kbd class="kbd">↓</kbd> navigate</span>
+    <span class="flex items-center gap-1.5"><kbd class="kbd">↵</kbd> open</span>
+    <span class="ml-auto flex items-center gap-1.5"><kbd class="kbd" data-mod-key>Ctrl</kbd><kbd class="kbd">K</kbd> toggle</span>
+  </div>
+</dialog>
+
+<style>
+  .cmdk {
+    width: min(640px, calc(100vw - 32px));
+    max-width: none;
+    margin: 12vh auto auto;
+    padding: 0;
+    border-radius: 16px;
+    background: var(--raised);
+    color: var(--fg);
+    border: 1px solid var(--divider);
+    box-shadow: var(--shadow-pop);
+    overflow: hidden;
+  }
+  .cmdk[open] { animation: pop-in 180ms var(--ease-out); }
+  .cmdk[data-state='closing'] { animation: pop-out 120ms var(--ease-in) forwards; }
+  .cmdk::backdrop { background: rgb(0 0 0 / 0.35); backdrop-filter: blur(4px); }
+  .cmdk[open]::backdrop { animation: fade-in 180ms var(--ease-out); }
+  .cmdk[data-state='closing']::backdrop { animation: fade-out 120ms var(--ease-in) forwards; }
+
+  :global(.group-label) { padding: 12px 8px 6px; }
+  :global(.group-label[hidden]) { display: none; }
+  .cmdk-option {
+    display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px;
+    border-radius: 8px; /* dialog 16 − padding 8 → concentric */
+    font-size: var(--text-card); cursor: pointer;
+  }
+  .cmdk-option[hidden] { display: none; }
+  .cmdk-option[data-highlighted] { background: var(--fill-strong); }
+  .cmdk-option :global(.enter-hint) { opacity: 0; }
+  .cmdk-option[data-highlighted] :global(.enter-hint) { opacity: 1; }
+</style>
+
+<script>
+  import { animateOut } from '../scripts/ui';
+
+  const dialog = document.getElementById('cmdk') as HTMLDialogElement;
+  const input = document.getElementById('cmdk-input') as HTMLInputElement;
+  const clearBtn = document.getElementById('cmdk-clear') as HTMLButtonElement;
+  const list = document.getElementById('cmdk-list')!;
+  const empty = document.getElementById('cmdk-empty')!;
+  const emptyQ = document.getElementById('cmdk-empty-q')!;
+  const scroller = document.getElementById('cmdk-scroll')!;
+  const options = [...list.querySelectorAll<HTMLElement>('.cmdk-option')];
+
+  // Insert group labels before the first option of each group.
+  let lastGroup = '';
+  const labels = new Map<string, HTMLElement>();
+  for (const opt of options) {
+    const g = opt.dataset.group!;
+    if (g !== lastGroup) {
+      const li = document.createElement('li');
+      li.className = 'section-label group-label';
+      li.setAttribute('role', 'presentation');
+      li.textContent = g;
+      opt.before(li);
+      labels.set(g, li);
+      lastGroup = g;
+    }
+  }
+
+  let visibleOpts: HTMLElement[] = options;
+  let active = 0;
+
+  const highlight = (i: number, scroll = true) => {
+    visibleOpts.forEach((o) => delete o.dataset.highlighted);
+    active = Math.max(0, Math.min(i, visibleOpts.length - 1));
+    const opt = visibleOpts[active];
+    if (!opt) { input.removeAttribute('aria-activedescendant'); return; }
+    opt.dataset.highlighted = '';
+    input.setAttribute('aria-activedescendant', opt.id);
+    if (scroll) opt.scrollIntoView({ block: 'nearest' });
+  };
+
+  const filter = () => {
+    const q = input.value.trim().toLowerCase();
+    clearBtn.hidden = input.value.length === 0;
+    const terms = q.split(/\s+/).filter(Boolean);
+    visibleOpts = [];
+    for (const opt of options) {
+      const match = terms.every((t) => opt.dataset.text!.includes(t));
+      opt.hidden = !match;
+      if (match) visibleOpts.push(opt);
+    }
+    labels.forEach((label, g) => {
+      label.hidden = !visibleOpts.some((o) => o.dataset.group === g);
+    });
+    empty.hidden = visibleOpts.length > 0;
+    emptyQ.textContent = input.value.trim();
+    highlight(0);
+    scroller.scrollTop = 0;
+  };
+
+  const open = () => {
+    if (dialog.open) return;
+    input.value = '';
+    filter();
+    dialog.showModal();
+    input.focus();
+  };
+  const close = () => {
+    if (!dialog.open || dialog.dataset.state === 'closing') return;
+    animateOut(dialog, () => { dialog.close(); delete dialog.dataset.state; });
+  };
+
+  const setPalette = (p: string) => (window as any).__setPalette?.(p);
+
+  const run = (opt?: HTMLElement) => {
+    if (!opt) return;
+    if (opt.dataset.kind === 'palette') {
+      close();
+      setPalette(opt.dataset.id!);
+      return;
+    }
+    const href = opt.dataset.href!;
+    const samePage = (opt.dataset.page!.replace(/\/$/, '') || '/') === (location.pathname.replace(/\/$/, '') || '/');
+    close();
+    if (samePage) {
+      history.pushState(null, '', `#${opt.dataset.id}`);
+      document.getElementById(opt.dataset.id!)?.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      location.href = href;
+    }
+  };
+
+  input.addEventListener('input', filter);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); highlight(active + 1 >= visibleOpts.length ? 0 : active + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); highlight(active - 1 < 0 ? visibleOpts.length - 1 : active - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); highlight(0); }
+    else if (e.key === 'End') { e.preventDefault(); highlight(visibleOpts.length - 1); }
+    else if (e.key === 'Enter') { e.preventDefault(); run(visibleOpts[active]); }
+  });
+  list.addEventListener('pointermove', (e) => {
+    const opt = (e.target as HTMLElement).closest<HTMLElement>('.cmdk-option');
+    if (opt && !('highlighted' in opt.dataset)) highlight(visibleOpts.indexOf(opt), false);
+  });
+  list.addEventListener('click', (e) => run((e.target as HTMLElement).closest<HTMLElement>('.cmdk-option') ?? undefined));
+
+  const clear = () => { input.value = ''; filter(); input.focus(); };
+  clearBtn.addEventListener('click', clear);
+  document.getElementById('cmdk-empty-clear')!.addEventListener('click', clear);
+
+  // Esc: first clears the query, second closes.
+  dialog.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    if (input.value) clear();
+    else close();
+  });
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) close(); });
+
+  addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      dialog.open ? close() : open();
+    }
+  });
+  document.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('[data-open-search]')) open();
+  });
+
+</script>

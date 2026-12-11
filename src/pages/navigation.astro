@@ -1,0 +1,588 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Section from '../components/Section.astro';
+import {
+  ChevronLeft, ChevronRight, Plus, X, Menu, Home, Search, User, Inbox, Star, Settings, Trash2,
+  MoreHorizontal, Check, Wifi, Bell, Lock, Moon, Mail, RotateCcw,
+} from '@lucide/astro';
+
+const settings = [
+  { icon: Wifi, label: 'Wi-Fi', value: 'Home' },
+  { icon: Bell, label: 'Notifications', value: 'On' },
+  { icon: Lock, label: 'Privacy', value: '' },
+  { icon: Moon, label: 'Appearance', value: 'Auto' },
+];
+const messages = [
+  { from: 'Maya', text: 'Can we move the review to 4pm?' },
+  { from: 'Leo', text: 'Invoice #1042 is ready' },
+  { from: 'Ana', text: 'Loved the new onboarding' },
+  { from: 'Sam', text: 'Lunch on Friday?' },
+];
+const inbox = Array.from({ length: 14 }, (_, i) => ({
+  from: ['Maya', 'Leo', 'Ana', 'Sam', 'Iris', 'Tom', 'Noa'][i % 7],
+  text: ['Launch notes', 'Invoice ready', 'Quick question', 'Friday plans', 'Design review', 'New comment', 'Weekly digest'][i % 7],
+}));
+const people = [
+  { name: 'Maya Chen', role: 'Product designer', city: 'Barcelona' },
+  { name: 'Leo Park', role: 'Frontend engineer', city: 'Lisbon' },
+  { name: 'Ana Ruiz', role: 'Researcher', city: 'Madrid' },
+  { name: 'Sam Doe', role: 'Engineering manager', city: 'Berlin' },
+];
+---
+
+<Layout>
+  <div class="grid gap-x-12 gap-y-24 md:grid-cols-2 [&>section]:py-0">
+    <Section id="push" title="Push" lead="Deeper in a hierarchy: the new screen enters from the right, the old one moves a little left and dims."
+      rules={['300ms ease-out in; back reverses. Previous screen moves −30%.']}>
+      <div class="phone mx-auto">
+        <div class="phone-screen" id="push-phone">
+          <div class="screen push-list absolute inset-0 bg-canvas">
+            <p class="px-5 pt-8 pb-4 text-xl">Settings</p>
+            <ul class="mx-3 rounded-xl bg-raised">
+              {settings.map((s) => (
+                <li class="push-row">
+                  <button class="flex w-full items-center gap-3 px-3 py-3 text-left" data-push={s.label}>
+                    <s.icon class="size-4 text-muted" aria-hidden="true" />
+                    <span class="flex-1">{s.label}</span>
+                    <span class="text-sm text-muted">{s.value}</span>
+                    <ChevronRight class="size-4 text-muted" aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div class="screen push-detail absolute inset-0 bg-canvas" hidden>
+            <button class="btn btn-ghost btn-sm mt-4 ml-2 text-muted" data-back><ChevronLeft aria-hidden="true" /> Settings</button>
+            <p class="px-5 pt-2 pb-4 text-xl" data-detail-title>Wi-Fi</p>
+            <div class="mx-3 grid gap-2 rounded-xl bg-raised p-4 text-muted">
+              <span class="skeleton h-3 w-3/4 !animate-none"></span>
+              <span class="skeleton h-3 w-1/2 !animate-none"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Section>
+
+    <Section id="sheet" title="Sheet & fling" lead="A temporary task rises from the bottom. Drag it: a quick flick closes it; pulling up meets resistance."
+      rules={['Dismiss if velocity > 500px/s or distance > 35%; otherwise it springs back.', 'Pulling past the top: rubber band (30% of the movement). The page behind scales to 0.94.']}>
+      <div class="phone mx-auto">
+        <div class="phone-screen bg-[#000]" id="sheet-phone">
+          <div class="sheet-page absolute inset-0 grid content-start gap-4 bg-canvas px-5 pt-8">
+            <p class="text-xl">Messages</p>
+            <p class="text-muted">Nothing new today.</p>
+            <button class="btn btn-primary justify-self-start" data-open-sheet><Plus aria-hidden="true" /> New message</button>
+          </div>
+          <div class="sheet-backdrop absolute inset-0 bg-black/40" hidden></div>
+          <div class="sheet absolute inset-x-0 bottom-0 h-[78%] rounded-t-[20px] bg-raised" hidden role="dialog" aria-label="New message">
+            <div class="sheet-grab grid h-8 cursor-grab touch-none place-items-center"><span class="h-1 w-9 rounded-full bg-border-input"></span></div>
+            <div class="flex items-center justify-between px-4">
+              <button class="btn btn-ghost btn-sm" data-close-sheet>Cancel</button>
+              <span class="font-medium">New message</span>
+              <button class="btn btn-primary btn-sm" data-close-sheet>Send</button>
+            </div>
+            <div class="grid gap-3 p-4">
+              <input class="input" placeholder="To" aria-label="To" />
+              <textarea class="input h-32 py-2" placeholder="Message" aria-label="Message"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Section>
+
+    <Section id="drawer" title="Side drawer" lead="Secondary navigation slides in from the edge it belongs to. Flick it back to close."
+      rules={['~80% width, dimmed backdrop, Esc / backdrop / fling to close.', 'Main sections belong in visible navigation, not hidden here.']}>
+      <div class="phone mx-auto">
+        <div class="phone-screen" id="drawer-phone">
+          <div class="flex items-center gap-2 px-2 pt-4">
+            <button class="btn btn-ghost btn-icon" data-open-drawer aria-label="Open menu"><Menu aria-hidden="true" /></button>
+            <span class="font-medium">Inbox</span>
+          </div>
+          <ul class="mt-2 px-5 text-muted">
+            {messages.map((m) => <li class="border-b border-line py-3 last:border-0"><span class="text-fg">{m.from}</span> — {m.text}</li>)}
+          </ul>
+          <div class="drawer-backdrop absolute inset-0 bg-black/40" hidden></div>
+          <nav class="drawer absolute inset-y-0 left-0 w-[80%] bg-raised p-3 pt-6" aria-label="Mailboxes">
+            <p class="section-label px-3 pb-2">Mailboxes</p>
+            {[{ i: Inbox, l: 'Inbox' }, { i: Star, l: 'Starred' }, { i: Mail, l: 'Sent' }, { i: Settings, l: 'Settings' }].map((x, n) => (
+              <a href="#drawer" class:list={['flex h-10 items-center gap-3 rounded-lg px-3', n === 0 ? 'bg-fill-strong font-medium' : 'text-muted']}>
+                <x.i class="size-4" aria-hidden="true" /> {x.l}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </div>
+    </Section>
+
+    <Section id="crossfade" title="Crossfade" lead="Peer screens with no spatial relationship — the sections of a bottom nav — simply fade into each other."
+      rules={['Fade-through 200ms. The active tab is marked by color and weight, not only an icon.']}>
+      <div class="phone mx-auto">
+        <div class="phone-screen flex flex-col" id="fade-phone">
+          <div class="relative flex-1">
+            {[{ id: 'home', t: 'Home', d: 'Good morning. 3 things need you today.' }, { id: 'search', t: 'Search', d: 'Find people, files and messages.' }, { id: 'profile', t: 'Profile', d: 'Your account, plan and devices.' }].map((s, i) => (
+              <div class="fade-screen absolute inset-0 px-5 pt-8" data-screen={s.id} hidden={i !== 0}>
+                <p class="text-xl">{s.t}</p>
+                <p class="mt-2 text-muted">{s.d}</p>
+              </div>
+            ))}
+          </div>
+          <nav class="grid grid-cols-3 border-t border-line pt-2 pb-4" aria-label="Tabs">
+            {[{ id: 'home', i: Home, l: 'Home' }, { id: 'search', i: Search, l: 'Search' }, { id: 'profile', i: User, l: 'Profile' }].map((t, n) => (
+              <button class="grid justify-items-center gap-1 text-[11px] text-muted aria-[current=page]:font-medium aria-[current=page]:text-fg" data-fade={t.id} aria-current={n === 0 ? 'page' : undefined}>
+                <t.i class="size-5" aria-hidden="true" /> {t.l}
+              </button>
+            ))}
+          </nav>
+        </div>
+      </div>
+    </Section>
+
+    <Section id="pages" title="Page through" lead="Linear pages, swiped horizontally. Always lands on a whole page; the dots say where you are."
+      rules={['<code>scroll-snap-type: x mandatory</code>. Active dot wider; dots are tappable.', 'Dots only up to ~7 pages; beyond that, “3 / 12”.']}>
+      <div class="phone mx-auto">
+        <div class="phone-screen flex flex-col" id="pages-phone">
+          <div class="snap-track flex flex-1 snap-x snap-mandatory overflow-x-auto" tabindex="0" aria-label="Onboarding">
+            {[{ t: 'Plan', d: 'Write down what matters this week.', c: 'var(--deco-1)' }, { t: 'Focus', d: 'One thing at a time, with fewer pings.', c: 'var(--deco-2)' }, { t: 'Ship', d: 'Share it when it’s ready, not before.', c: 'var(--deco-3)' }].map((p) => (
+              <section class="grid w-full flex-none snap-start content-end gap-2 p-6">
+                <span class="halftone mb-6 block aspect-square rounded-2xl" style={`--c:${p.c}`}></span>
+                <p class="text-xl">{p.t}</p>
+                <p class="text-muted">{p.d}</p>
+              </section>
+            ))}
+          </div>
+          <div class="flex items-center justify-between px-6 pt-2 pb-6">
+            <div class="flex gap-1.5" role="tablist" aria-label="Pages">
+              {[0, 1, 2].map((i) => <button class="dot h-2 w-2 rounded-full bg-fill-strong transition-all duration-200 aria-selected:w-5 aria-selected:bg-fg" role="tab" aria-selected={i === 0 ? 'true' : 'false'} aria-label={`Page ${i + 1}`} data-dot={i}></button>)}
+            </div>
+            <button class="btn btn-primary btn-sm" data-next-page>Next</button>
+          </div>
+        </div>
+      </div>
+    </Section>
+
+    <Section id="stepper" title="Step by step" lead="A long process split into steps with visible progress. Forward enters from the right, back from the left."
+      rules={['Progress always visible (“Step 2 of 3” + bar). Data is kept when going back.', 'The primary button stays in the same place.']}>
+      <div class="phone mx-auto">
+        <div class="phone-screen flex flex-col" id="step-phone">
+          <div class="px-5 pt-8">
+            <p class="text-sm text-muted" data-step-label>Step 1 of 3</p>
+            <div class="mt-2 h-1 rounded-full bg-fill-strong"><div class="step-bar h-full rounded-full bg-accent transition-[width] duration-300" style="width:33%"></div></div>
+          </div>
+          <div class="relative flex-1 overflow-hidden">
+            <div class="step absolute inset-0 grid content-start gap-4 p-5" data-step="0">
+              <p class="text-xl">Your details</p>
+              <div class="field"><label class="field-label" for="st-name">Name</label><input class="input" id="st-name" autocomplete="name" /></div>
+            </div>
+            <div class="step absolute inset-0 grid content-start gap-4 p-5" data-step="1" hidden>
+              <p class="text-xl">Shipping</p>
+              <div class="field"><label class="field-label" for="st-addr">Address</label><input class="input" id="st-addr" autocomplete="street-address" /></div>
+            </div>
+            <div class="step absolute inset-0 grid content-start gap-4 p-5" data-step="2" hidden>
+              <p class="text-xl">Review</p>
+              <p class="text-muted">Everything looks good. Place the order when you’re ready.</p>
+            </div>
+          </div>
+          <div class="flex gap-2 p-5">
+            <button class="btn btn-ghost" data-step-back disabled>Back</button>
+            <button class="btn btn-primary flex-1" data-step-next>Continue</button>
+          </div>
+        </div>
+      </div>
+    </Section>
+
+    <Section id="swipe" title="Swipe to delete" lead="Swipe a row left to reveal the action; a full swipe or a flick deletes it. The ⋯ button does the same without gestures."
+      rules={['Always a visible, non-gesture alternative.', 'Deleting shows an undo toast.']}>
+      <div class="phone mx-auto">
+        <div class="phone-screen" id="swipe-phone">
+          <div class="flex items-center justify-between px-5 pt-8 pb-4">
+            <p class="text-xl">Chats</p>
+            <button class="btn btn-ghost btn-sm btn-icon" data-swipe-reset aria-label="Reset list"><RotateCcw aria-hidden="true" /></button>
+          </div>
+          <ul class="swipe-list"></ul>
+          <template id="swipe-rows">
+            {messages.map((m) => (
+              <li class="swipe-row relative overflow-hidden">
+                <button class="swipe-action absolute inset-y-0 right-0 flex w-24 items-center justify-center gap-1 bg-danger text-sm font-medium text-on-danger" data-swipe-delete tabindex="-1">
+                  <Trash2 class="size-4" aria-hidden="true" /> Delete
+                </button>
+                <div class="swipe-content relative flex touch-pan-y items-center gap-3 bg-canvas px-5 py-3">
+                  <span class="grid size-9 flex-none place-items-center rounded-full bg-fill-strong text-sm font-medium">{m.from[0]}</span>
+                  <span class="min-w-0 flex-1"><span class="block text-card font-medium" data-name>{m.from}</span><span class="block truncate text-sm text-muted">{m.text}</span></span>
+                  <button class="btn btn-ghost btn-sm btn-icon" data-swipe-more aria-label={`Actions for ${m.from}`}><MoreHorizontal aria-hidden="true" /></button>
+                </div>
+              </li>
+            ))}
+          </template>
+        </div>
+      </div>
+    </Section>
+
+    <Section id="header" title="Shrinking header" lead="On long screens the big title collapses into a compact bar as you scroll. Scroll inside the phone."
+      rules={['Large title 31px → compact 17px bar, sticky; a hairline appears only once content scrolls under it.']}>
+      <div class="phone mx-auto">
+        <div class="phone-screen" id="header-phone">
+          <div class="compact-bar absolute inset-x-0 top-0 z-10 grid h-12 place-items-center">
+            <span class="compact-title text-[17px] font-medium">Inbox</span>
+          </div>
+          <div class="header-scroll h-full overflow-y-auto overscroll-contain">
+            <p class="large-title origin-left px-5 pt-14 pb-2 text-2xl">Inbox</p>
+            <ul>
+              {inbox.map((m) => <li class="mx-5 border-b border-line py-3 last:border-0"><span class="block text-card font-medium">{m.from}</span><span class="block text-sm text-muted">{m.text}</span></li>)}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </Section>
+
+    <Section id="flip" title="Card flip" lead="The front and back of the same thing. A rare, playful resource — tap the card."
+      rules={['<code>rotateY(180deg)</code> with perspective and <code>backface-visibility: hidden</code>, 500ms.', 'With reduced motion it crossfades instead.']}>
+      <div class="grid h-[560px] place-items-center">
+        <button class="flip-card relative aspect-[3/4] w-60 [perspective:1000px]" aria-pressed="false" aria-label="Flashcard: tap to reveal the answer">
+          <span class="flip-inner absolute inset-0 [transform-style:preserve-3d]">
+            <span class="flip-face card absolute inset-0 grid content-between p-6 text-left">
+              <span class="section-label">Question</span>
+              <span class="text-xl">What does Fitts’s law say?</span>
+              <span class="text-sm text-muted">Tap to flip</span>
+            </span>
+            <span class="flip-face flip-back absolute inset-0 grid content-between rounded-xl bg-fg p-6 text-left text-canvas">
+              <span class="section-label !text-canvas/70">Answer</span>
+              <span class="text-lg">Big, close targets are faster to hit. Make touch targets at least 44×44px.</span>
+              <span class="text-sm opacity-70">Tap to flip back</span>
+            </span>
+          </span>
+        </button>
+      </div>
+    </Section>
+  </div>
+
+  <div class="h-24"></div>
+  <Section id="split" title="Split view" lead="On wide screens, list and detail live side by side. On mobile the same flow becomes a push."
+    rules={['List 280px on the left, selected item highlighted; detail on the right crossfades.']}>
+    <div class="card grid min-h-[360px] overflow-hidden sm:grid-cols-[260px_1fr]" id="split">
+      <ul class="border-b border-line p-2 sm:border-r sm:border-b-0">
+        {people.map((p, i) => (
+          <li>
+            <button class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors hover:bg-fill aria-[current=true]:bg-fill-strong" aria-current={i === 0 ? 'true' : 'false'} data-person={i}>
+              <span class="grid size-8 flex-none place-items-center rounded-full bg-fill-strong text-sm font-medium">{p.name[0]}</span>
+              <span class="min-w-0"><span class="block truncate text-card font-medium">{p.name}</span><span class="block truncate text-sm text-muted">{p.role}</span></span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div class="p-8" id="split-detail">
+        <span class="grid size-14 place-items-center rounded-full bg-fill-strong text-lg" data-d-initial>M</span>
+        <p class="mt-4 text-xl" data-d-name>Maya Chen</p>
+        <p class="text-muted" data-d-role>Product designer · Barcelona</p>
+        <div class="mt-6 flex gap-2"><button class="btn btn-primary">Message</button><button class="btn btn-secondary">View profile</button></div>
+      </div>
+    </div>
+  </Section>
+</Layout>
+
+<style>
+  /* push */
+  .push-row + .push-row button { border-top: 1px solid var(--divider); }
+  .push-row:first-child button { border-radius: 12px 12px 0 0; }
+  .push-row:last-child button { border-radius: 0 0 12px 12px; }
+  .push-row button:hover { background: var(--fill); }
+
+  /* sheet: the page behind scales back (iOS-style staging) */
+  .sheet-page { transition: scale 300ms var(--ease-out), border-radius 300ms var(--ease-out); transform-origin: top; }
+  #sheet-phone[data-open] .sheet-page { scale: .94; border-radius: 16px; transition-duration: 300ms; }
+  .sheet-backdrop:not([hidden]) { animation: fade-in 300ms var(--ease-out); }
+
+  /* drawer */
+  .drawer { translate: -100% 0; transition: translate 200ms var(--ease-in); visibility: hidden; }
+  #drawer-phone[data-open] .drawer { translate: 0 0; transition: translate 300ms var(--ease-out); visibility: visible; }
+  .drawer[data-dragging] { transition: none !important; }
+  .drawer-backdrop:not([hidden]) { animation: fade-in 250ms var(--ease-out); }
+
+  /* page through */
+  .snap-track { scrollbar-width: none; }
+  .snap-track::-webkit-scrollbar { display: none; }
+  .halftone { background: radial-gradient(circle, rgb(0 0 0 / .22) 1.2px, transparent 1.8px) 0 0 / 7px 7px, var(--c); }
+
+  /* swipe */
+  .swipe-row + .swipe-row .swipe-content { box-shadow: inset 0 1px 0 var(--divider); }
+
+  /* shrinking header */
+  .header-scroll { scrollbar-width: none; }
+  .compact-bar { background: color-mix(in srgb, var(--canvas) 85%, transparent); backdrop-filter: blur(12px);
+                 box-shadow: 0 1px 0 color-mix(in srgb, var(--fg) calc(var(--p, 0) * 8%), transparent); }
+  .compact-title { opacity: var(--p, 0); translate: 0 calc((1 - var(--p, 0)) * 6px); }
+  .large-title { opacity: calc(1 - var(--p, 0)); scale: calc(1 - var(--p, 0) * 0.1); }
+
+  /* flip */
+  .flip-inner { transition: transform 500ms var(--ease-in-out); }
+  .flip-face { backface-visibility: hidden; border-radius: 12px; }
+  .flip-back { transform: rotateY(180deg); }
+  .flip-card[aria-pressed='true'] .flip-inner { transform: rotateY(180deg); }
+  @media (prefers-reduced-motion: reduce) {
+    .flip-inner { transform: none !important; }
+    .flip-back { transform: none; opacity: 0; transition: opacity 200ms; }
+    .flip-card[aria-pressed='true'] .flip-back { opacity: 1; }
+  }
+</style>
+
+<script>
+  import { animateOut, collapse, expand, toast, reducedMotion, EASE_OUT, EASE_IN, EASE_IN_OUT } from '../scripts/ui';
+
+  const anim = (el: Element, kf: Keyframe[], o: KeyframeAnimationOptions) =>
+    reducedMotion() ? Promise.resolve() : el.animate(kf, o).finished.then(() => undefined);
+
+  /* ───── Push ───── */
+  {
+    const phone = document.getElementById('push-phone')!;
+    const list = phone.querySelector<HTMLElement>('.push-list')!;
+    const detail = phone.querySelector<HTMLElement>('.push-detail')!;
+    phone.querySelectorAll<HTMLButtonElement>('[data-push]').forEach((b) => b.addEventListener('click', () => {
+      detail.querySelector('[data-detail-title]')!.textContent = b.dataset.push!;
+      detail.hidden = false;
+      anim(detail, [{ transform: 'translateX(100%)' }, { transform: 'none' }], { duration: 300, easing: EASE_OUT });
+      anim(list, [{ transform: 'none', filter: 'brightness(1)' }, { transform: 'translateX(-30%)', filter: 'brightness(.92)' }], { duration: 300, easing: EASE_OUT, fill: 'forwards' });
+    }));
+    detail.querySelector('[data-back]')!.addEventListener('click', async () => {
+      list.getAnimations().forEach((a) => a.cancel());
+      anim(list, [{ transform: 'translateX(-30%)', filter: 'brightness(.92)' }, { transform: 'none', filter: 'brightness(1)' }], { duration: 260, easing: EASE_IN_OUT });
+      await anim(detail, [{ transform: 'none' }, { transform: 'translateX(100%)' }], { duration: 260, easing: EASE_IN_OUT });
+      detail.hidden = true;
+    });
+  }
+
+  /* ───── Sheet with fling + rubber band ───── */
+  {
+    const phone = document.getElementById('sheet-phone')!;
+    const sheet = phone.querySelector<HTMLElement>('.sheet')!;
+    const backdrop = phone.querySelector<HTMLElement>('.sheet-backdrop')!;
+    const open = () => {
+      phone.dataset.open = '';
+      sheet.hidden = false; backdrop.hidden = false;
+      anim(sheet, [{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 300, easing: EASE_OUT });
+    };
+    const close = async (from = 0) => {
+      delete phone.dataset.open;
+      animateOut(backdrop, () => { backdrop.hidden = true; delete backdrop.dataset.state; });
+      await anim(sheet, [{ transform: `translateY(${from}px)` }, { transform: 'translateY(100%)' }], { duration: 220, easing: EASE_IN });
+      sheet.hidden = true; sheet.style.transform = '';
+    };
+    phone.querySelector('[data-open-sheet]')!.addEventListener('click', open);
+    phone.querySelectorAll('[data-close-sheet]').forEach((b) => b.addEventListener('click', () => close()));
+    backdrop.addEventListener('click', () => close());
+
+    const grab = sheet.querySelector<HTMLElement>('.sheet-grab')!;
+    let startY = 0, lastY = 0, lastT = 0, v = 0, offset = 0;
+    grab.addEventListener('pointerdown', (e) => {
+      grab.setPointerCapture(e.pointerId);
+      startY = lastY = e.clientY; lastT = e.timeStamp; v = 0; offset = 0;
+    });
+    grab.addEventListener('pointermove', (e) => {
+      if (!grab.hasPointerCapture(e.pointerId)) return;
+      const dy = e.clientY - startY;
+      offset = dy >= 0 ? dy : -Math.pow(-dy, 0.7) * 0.6;   // rubber band upward
+      v = ((e.clientY - lastY) / Math.max(1, e.timeStamp - lastT)) * 1000;
+      lastY = e.clientY; lastT = e.timeStamp;
+      sheet.style.transform = `translateY(${offset}px)`;
+    });
+    grab.addEventListener('pointerup', () => {
+      if (v > 500 || offset > sheet.offsetHeight * 0.35) return close(offset);
+      const from = offset;
+      sheet.style.transform = '';
+      anim(sheet, [{ transform: `translateY(${from}px)` }, { transform: 'none' }], { duration: 260, easing: EASE_OUT });
+    });
+  }
+
+  /* ───── Drawer with fling to close ───── */
+  {
+    const phone = document.getElementById('drawer-phone')!;
+    const drawer = phone.querySelector<HTMLElement>('.drawer')!;
+    const backdrop = phone.querySelector<HTMLElement>('.drawer-backdrop')!;
+    const open = () => { phone.dataset.open = ''; backdrop.hidden = false; };
+    const close = () => {
+      delete phone.dataset.open;
+      animateOut(backdrop, () => { backdrop.hidden = true; delete backdrop.dataset.state; });
+    };
+    phone.querySelector('[data-open-drawer]')!.addEventListener('click', open);
+    backdrop.addEventListener('click', close);
+    drawer.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) { e.preventDefault(); close(); } });
+    phone.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    let sx = 0, lx = 0, lt = 0, v = 0, dx = 0;
+    drawer.addEventListener('pointerdown', (e) => { sx = lx = e.clientX; lt = e.timeStamp; v = 0; dx = 0; drawer.setPointerCapture(e.pointerId); });
+    drawer.addEventListener('pointermove', (e) => {
+      if (!drawer.hasPointerCapture(e.pointerId)) return;
+      dx = Math.min(0, e.clientX - sx);
+      v = ((e.clientX - lx) / Math.max(1, e.timeStamp - lt)) * 1000; lx = e.clientX; lt = e.timeStamp;
+      if (dx < -4) { drawer.dataset.dragging = ''; drawer.style.translate = `${dx}px 0`; }
+    });
+    drawer.addEventListener('pointerup', () => {
+      delete drawer.dataset.dragging; drawer.style.translate = '';
+      if (v < -500 || dx < -drawer.offsetWidth * 0.4) close();
+    });
+  }
+
+  /* ───── Crossfade between peers ───── */
+  {
+    const phone = document.getElementById('fade-phone')!;
+    const screens = [...phone.querySelectorAll<HTMLElement>('[data-screen]')];
+    phone.querySelectorAll<HTMLButtonElement>('[data-fade]').forEach((b) => b.addEventListener('click', async () => {
+      const next = screens.find((s) => s.dataset.screen === b.dataset.fade)!;
+      const cur = screens.find((s) => !s.hidden)!;
+      if (next === cur) return;
+      phone.querySelectorAll('[data-fade]').forEach((x) => x.removeAttribute('aria-current'));
+      b.setAttribute('aria-current', 'page');
+      await anim(cur, [{ opacity: 1 }, { opacity: 0 }], { duration: 90, easing: EASE_IN });
+      cur.hidden = true; next.hidden = false;
+      anim(next, [{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: EASE_OUT });
+    }));
+  }
+
+  /* ───── Page through with snap + dots ───── */
+  {
+    const phone = document.getElementById('pages-phone')!;
+    const track = phone.querySelector<HTMLElement>('.snap-track')!;
+    const dots = [...phone.querySelectorAll<HTMLButtonElement>('[data-dot]')];
+    const nextBtn = phone.querySelector<HTMLButtonElement>('[data-next-page]')!;
+    const page = () => Math.round(track.scrollLeft / track.clientWidth);
+    const go = (i: number) => track.scrollTo({ left: i * track.clientWidth, behavior: reducedMotion() ? 'auto' : 'smooth' });
+    track.addEventListener('scroll', () => {
+      const p = page();
+      dots.forEach((d, i) => d.setAttribute('aria-selected', String(i === p)));
+      nextBtn.textContent = p === dots.length - 1 ? 'Get started' : 'Next';
+    }, { passive: true });
+    dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+    nextBtn.addEventListener('click', () => go(Math.min(page() + 1, dots.length - 1)));
+  }
+
+  /* ───── Stepper with direction ───── */
+  {
+    const phone = document.getElementById('step-phone')!;
+    const steps = [...phone.querySelectorAll<HTMLElement>('[data-step]')];
+    const back = phone.querySelector<HTMLButtonElement>('[data-step-back]')!;
+    const next = phone.querySelector<HTMLButtonElement>('[data-step-next]')!;
+    let cur = 0;
+    const go = (i: number) => {
+      if (i < 0 || i >= steps.length || i === cur) return;
+      const dir = i > cur ? 1 : -1;
+      const from = steps[cur], to = steps[i];
+      anim(from, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-32 * dir}px)` }], { duration: 160, easing: EASE_IN })
+        .then(() => (from.hidden = true));
+      to.hidden = false;
+      anim(to, [{ opacity: 0, transform: `translateX(${32 * dir}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: EASE_OUT, delay: 80, fill: 'backwards' });
+      cur = i;
+      phone.querySelector('[data-step-label]')!.textContent = `Step ${i + 1} of ${steps.length}`;
+      phone.querySelector<HTMLElement>('.step-bar')!.style.width = `${((i + 1) / steps.length) * 100}%`;
+      back.disabled = i === 0;
+      next.textContent = i === steps.length - 1 ? 'Place order' : 'Continue';
+    };
+    back.addEventListener('click', () => go(cur - 1));
+    next.addEventListener('click', () => (cur === steps.length - 1 ? toast('Order placed (demo).') : go(cur + 1)));
+  }
+
+  /* ───── Swipe to delete ───── */
+  {
+    const phone = document.getElementById('swipe-phone')!;
+    const list = phone.querySelector<HTMLElement>('.swipe-list')!;
+    const tpl = document.getElementById('swipe-rows') as HTMLTemplateElement;
+    const OPEN = -96;
+    const reset = () => { list.innerHTML = ''; list.append(tpl.content.cloneNode(true)); };
+    reset();
+    phone.querySelector('[data-swipe-reset]')!.addEventListener('click', reset);
+
+    const setX = (content: HTMLElement, x: number, animate = true) => {
+      const from = Number(content.dataset.x ?? 0);
+      content.dataset.x = String(x);
+      content.style.transform = `translateX(${x}px)`;
+      const action = content.parentElement!.querySelector<HTMLElement>('.swipe-action')!;
+      action.tabIndex = x === OPEN ? 0 : -1;
+      if (animate) anim(content, [{ transform: `translateX(${from}px)` }, { transform: `translateX(${x}px)` }], { duration: 220, easing: EASE_OUT });
+    };
+    const remove = async (row: HTMLElement) => {
+      const next = row.nextElementSibling;
+      const name = row.querySelector('[data-name]')!.textContent;
+      await collapse(row);
+      row.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+      row.remove();
+      toast(`Chat with ${name} deleted`, {
+        action: { label: 'Undo', onClick: () => {
+          next?.isConnected ? list.insertBefore(row, next) : list.append(row);
+          setX(row.querySelector('.swipe-content')!, 0, false);
+          row.style.overflow = 'hidden';
+          expand(row);
+        } },
+      });
+    };
+
+    list.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      const more = t.closest('[data-swipe-more]');
+      if (more) {
+        const content = more.closest<HTMLElement>('.swipe-content')!;
+        setX(content, Number(content.dataset.x ?? 0) === OPEN ? 0 : OPEN);
+      }
+      const del = t.closest('[data-swipe-delete]');
+      if (del) remove(del.closest<HTMLElement>('.swipe-row')!);
+    });
+
+    let content: HTMLElement | null = null, sx = 0, base = 0, lx = 0, lt = 0, v = 0, moved = false;
+    list.addEventListener('pointerdown', (e) => {
+      if ((e.target as HTMLElement).closest('button')) return;
+      content = (e.target as HTMLElement).closest<HTMLElement>('.swipe-content');
+      if (!content) return;
+      sx = lx = e.clientX; lt = e.timeStamp; v = 0; moved = false;
+      base = Number(content.dataset.x ?? 0);
+      content.setPointerCapture(e.pointerId);
+    });
+    list.addEventListener('pointermove', (e) => {
+      if (!content || !content.hasPointerCapture(e.pointerId)) return;
+      const dx = e.clientX - sx;
+      if (Math.abs(dx) > 4) moved = true;
+      let x = Math.min(0, base + dx);
+      if (x > 0) x = 0;
+      v = ((e.clientX - lx) / Math.max(1, e.timeStamp - lt)) * 1000; lx = e.clientX; lt = e.timeStamp;
+      content.style.transform = `translateX(${x}px)`;
+      content.dataset.live = String(x);
+    });
+    list.addEventListener('pointerup', () => {
+      if (!content || !moved) { content = null; return; }
+      const x = Number(content.dataset.live ?? 0);
+      const row = content.closest<HTMLElement>('.swipe-row')!;
+      const width = row.offsetWidth;
+      content.dataset.x = String(x);
+      if (x < -width * 0.6 || (v < -900 && x < -40)) {
+        anim(content, [{ transform: `translateX(${x}px)` }, { transform: `translateX(${-width}px)` }], { duration: 180, easing: EASE_IN, fill: 'forwards' }).then(() => remove(row));
+      } else if (x < OPEN / 2 || v < -500) setX(content, OPEN);
+      else setX(content, 0);
+      content = null;
+    });
+  }
+
+  /* ───── Shrinking header ───── */
+  {
+    const phone = document.getElementById('header-phone')!;
+    const scroller = phone.querySelector<HTMLElement>('.header-scroll')!;
+    scroller.addEventListener('scroll', () => {
+      phone.style.setProperty('--p', String(Math.min(1, Math.max(0, (scroller.scrollTop - 8) / 48))));
+    }, { passive: true });
+  }
+
+  /* ───── Card flip ───── */
+  document.querySelectorAll<HTMLButtonElement>('.flip-card').forEach((c) =>
+    c.addEventListener('click', () => c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true'))));
+
+  /* ───── Split view ───── */
+  {
+    const people = [
+      { name: 'Maya Chen', role: 'Product designer', city: 'Barcelona' },
+      { name: 'Leo Park', role: 'Frontend engineer', city: 'Lisbon' },
+      { name: 'Ana Ruiz', role: 'Researcher', city: 'Madrid' },
+      { name: 'Sam Doe', role: 'Engineering manager', city: 'Berlin' },
+    ];
+    const detail = document.getElementById('split-detail')!;
+    document.querySelectorAll<HTMLButtonElement>('[data-person]').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('[data-person]').forEach((x) => x.setAttribute('aria-current', String(x === b)));
+      const p = people[Number(b.dataset.person)];
+      detail.querySelector('[data-d-initial]')!.textContent = p.name[0];
+      detail.querySelector('[data-d-name]')!.textContent = p.name;
+      detail.querySelector('[data-d-role]')!.textContent = `${p.role} · ${p.city}`;
+      anim(detail, [{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: EASE_OUT });
+    }));
+  }
+</script>

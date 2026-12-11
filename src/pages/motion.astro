@@ -1,0 +1,880 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Section from '../components/Section.astro';
+import {
+  RotateCcw, Plus, Minus, Copy, Check, CreditCard, Loader, CircleCheck, MoreHorizontal, Pencil,
+  Share2, Trash2, X, GripVertical, ShoppingBag, Mail, ArrowRight, Zap, Shield, Gauge, Bell, Layers,
+} from '@lucide/astro';
+
+const staggerItems = ['Design review', 'Ship pricing page', 'Fix onboarding copy', 'Interview 5 users', 'Plan Q1 roadmap', 'Update changelog'];
+const products = [
+  { id: 'p1', name: 'Linen shirt', price: 89, stock: true },
+  { id: 'p2', name: 'Canvas tote', price: 35, stock: true },
+  { id: 'p3', name: 'Wool beanie', price: 29, stock: false },
+  { id: 'p4', name: 'Denim jacket', price: 149, stock: true },
+  { id: 'p5', name: 'Leather belt', price: 59, stock: false },
+  { id: 'p6', name: 'Cotton tee', price: 25, stock: true },
+];
+const tasks = ['Write the brief', 'Sketch three directions', 'Pick one and refine', 'Test with five people', 'Ship it'];
+const inbox = [
+  { from: 'Maya', subject: 'Draft for the launch post' },
+  { from: 'Leo', subject: 'Invoice #1042 is ready' },
+  { from: 'Ana', subject: 'Notes from Tuesday' },
+  { from: 'Sam', subject: 'New comment on “Pricing”' },
+];
+const shop = [
+  { id: 'a', name: 'Desk lamp', price: '$64', tone: 'var(--deco-1)' },
+  { id: 'b', name: 'Notebook', price: '$18', tone: 'var(--deco-2)' },
+  { id: 'c', name: 'Mug', price: '$22', tone: 'var(--deco-3)' },
+];
+const albums = [
+  { id: 'e1', title: 'Riso prints', sub: '12 pieces · 2026', tone: 'var(--deco-1)', tone2: 'var(--deco-2)' },
+  { id: 'e2', title: 'Halftone studies', sub: '8 pieces · 2025', tone: 'var(--deco-2)', tone2: 'var(--deco-3)' },
+  { id: 'e3', title: 'Dot screens', sub: '20 pieces · 2024', tone: 'var(--deco-3)', tone2: 'var(--deco-1)' },
+];
+---
+
+<Layout>
+  <Section
+    id="easing"
+    title="Crisp, not bouncy"
+    lead="Everyday UI uses a crisp ease-out with no overshoot. Bounce reads as toy-like when you see it fifty times a day."
+    rules={[
+      'Popovers start at <code>scale(.95)</code> — never 0. Dropdowns ≤ 250ms.',
+      'Exits are 60–75% of the entry (200ms in → 130ms out), with ease-in.',
+      'Bounce only for gestures with momentum, celebrations, or deliberately playful brands.',
+    ]}
+  >
+    <div class="demo grid gap-6">
+      <div class="flex justify-end"><button class="btn btn-secondary btn-sm" id="play-easing"><RotateCcw aria-hidden="true" /> Toggle both</button></div>
+      <div class="grid gap-6 sm:grid-cols-2">
+        {[{ id: 'bouncy', label: 'Bouncy · from 0 · 600ms' }, { id: 'crisp', label: 'Crisp · from 0.95 · 200/130ms' }].map((v) => (
+          <figure class="grid gap-3">
+            <figcaption class="section-label">{v.label}</figcaption>
+            <div class="card grid h-48 place-items-center">
+              <div class={`ease-panel card grid w-48 gap-2 p-4 shadow-[var(--shadow-pop)]`} data-ease={v.id} hidden>
+                <p class="text-card font-medium">Invite sent</p>
+                <p class="text-sm text-muted">Maya will get an email.</p>
+              </div>
+            </div>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </Section>
+
+  <Section
+    id="stagger"
+    title="Stagger"
+    lead="Items enter one after another so the eye reads them as a sequence — 40ms apart, only on first load."
+    rules={['30–60ms between items; cap the stagger at ~6–10 items.', 'Fade + 8px rise, 300ms ease-out.']}
+  >
+    <div class="demo grid gap-4">
+      <div class="flex justify-end"><button class="btn btn-secondary btn-sm" id="replay-stagger"><RotateCcw aria-hidden="true" /> Replay</button></div>
+      <ul class="card" id="stagger-list">
+        {staggerItems.map((t, i) => (
+          <li class="stagger-item flex items-center gap-3 px-4 py-3 [&+li]:border-t [&+li]:border-line" style={`--i:${i}`}>
+            <span class="size-4 rounded-full border-2 border-border-input"></span>
+            <span>{t}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </Section>
+
+  <Section
+    id="numbers"
+    title="Rolling numbers"
+    lead="When a value changes, only the digits that change roll — like an odometer. KPIs count up once when they first appear."
+    rules={[
+      '<code>tabular-nums</code> so the width never jumps. Up rolls up, down rolls down.',
+      'Count-up: 600–1000ms ease-out, once — not on every re-render.',
+    ]}
+  >
+    <div class="demo grid gap-6 md:grid-cols-[1fr_1.4fr]">
+      <div class="card grid content-between gap-6 p-6">
+        <div>
+          <p class="text-sm text-muted">Balance</p>
+          <p class="odometer tabular mt-1 text-2xl" id="odometer" aria-live="polite" data-value="1249"></p>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-secondary btn-sm" data-delta="-87"><Minus aria-hidden="true" /> 87</button>
+          <button class="btn btn-secondary btn-sm" data-delta="9"><Plus aria-hidden="true" /> 9</button>
+          <button class="btn btn-secondary btn-sm" data-delta="1250"><Plus aria-hidden="true" /> 1,250</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-4" id="kpis">
+        {[{ label: 'Visitors', value: 48210 }, { label: 'Signups', value: 1384 }, { label: 'Revenue', value: 92400, prefix: '$' }].map((k) => (
+          <div class="card p-4">
+            <p class="text-sm text-muted">{k.label}</p>
+            <p class="tabular mt-1 text-lg font-medium" data-count={k.value} data-prefix={k.prefix ?? ''}>0</p>
+          </div>
+        ))}
+        <button class="btn btn-ghost btn-sm col-span-3 justify-self-end" id="replay-count"><RotateCcw aria-hidden="true" /> Count again</button>
+      </div>
+    </div>
+  </Section>
+
+  <Section
+    id="copy"
+    title="Pulse & icon morph"
+    lead="The copy icon morphs into a check (crossfade + scale + blur) and the field gives one pulse: “done, it was this”."
+    rules={['Icon crossfade 180ms with <code>scale(.5)</code> + <code>blur(4px)</code>. Back after ~1.8s.', 'One pulse, never a loop.']}
+  >
+    <div class="demo">
+      <div class="mx-auto grid max-w-[460px] gap-2">
+        <span class="field-label">API key</span>
+        <div class="copy-field flex h-10 items-center gap-2 rounded-lg border border-border-input bg-raised pr-1 pl-3" id="copy-field">
+          <code class="flex min-w-0 flex-1 font-mono text-sm" title="sk-live-51Hx9QaZ2v8KJmD0pT7RcYb4LwNs3Ef6">
+            <span class="truncate">sk-live-51Hx9QaZ2v8KJmD0pT7R</span><span class="flex-none">cYb4LwNs3Ef6</span>
+          </code>
+          <button class="btn btn-ghost btn-sm copy-btn" id="copy-btn" aria-label="Copy API key">
+            <span class="icon-stack relative size-4">
+              <Copy class="ic-copy absolute inset-0" aria-hidden="true" />
+              <Check class="ic-check absolute inset-0" aria-hidden="true" />
+            </span>
+            <span class="copy-label">Copy</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </Section>
+
+  <Section
+    id="morph"
+    title="Button morph"
+    lead="The button itself becomes the loading state, then the success state. Feedback stays where the user is looking."
+    rules={['Fixed width — the layout never jumps.', 'Disabled while loading to prevent double submits.']}
+  >
+    <div class="demo grid place-items-center py-12">
+      <button class="btn btn-primary morph-btn h-12 w-[200px] text-base" id="pay-btn" data-state="idle">
+        <span class="m-idle flex items-center gap-2"><CreditCard aria-hidden="true" /> Pay $24.00</span>
+        <span class="m-loading flex items-center gap-2"><Loader class="animate-[spin_800ms_linear_infinite]" aria-hidden="true" /> Processing</span>
+        <span class="m-done flex items-center gap-2"><CircleCheck aria-hidden="true" /> Paid</span>
+      </button>
+    </div>
+  </Section>
+
+  <Section
+    id="tabs"
+    title="Tab indicator"
+    lead="The active marker slides and resizes to the new tab; the content enters from the side you moved toward."
+    rules={['Indicator 250ms ease-in-out. Content: 24px + fade in the direction of navigation.', 'Arrow keys move between tabs.']}
+  >
+    <div class="demo">
+      <div class="card overflow-hidden">
+        <div class="relative flex gap-1 px-2 pt-2" role="tablist" id="tabs" aria-label="Project">
+          {['Overview', 'Activity', 'Members', 'Settings'].map((t, i) => (
+            <button class="tab h-10 rounded-md px-3 text-card text-muted transition-colors hover:text-fg aria-selected:text-fg" role="tab" aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-i={i}>{t}</button>
+          ))}
+          <span class="tab-indicator absolute bottom-0 h-0.5 rounded-full bg-fg" aria-hidden="true"></span>
+        </div>
+        <div class="border-t border-line p-6" role="tabpanel" id="tab-panel">
+          <div id="tab-content">
+            <p class="text-lg">Overview</p>
+            <p class="mt-1 text-muted">Everything about this project at a glance.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </Section>
+
+  <Section
+    id="popover"
+    title="Origin-aware popover"
+    lead="Menus grow out of the button that opened them, not from the center. Turn on slow motion, then switch origin-aware off to see the difference."
+    rules={['<code>transform-origin</code> on the trigger’s side, scale .95 → 1, 160ms. Closes in 110ms.']}
+  >
+    <div class="demo grid gap-6">
+      <div class="flex flex-wrap items-center justify-end gap-x-6 gap-y-2 text-sm text-muted">
+        <span class="flex items-center gap-3">Origin-aware
+          <button class="switch" role="switch" aria-checked="true" id="origin-toggle" aria-label="Origin-aware"></button></span>
+        <span class="flex items-center gap-3">Slow motion
+          <button class="switch" role="switch" aria-checked="false" id="origin-slow" aria-label="Slow motion"></button></span>
+      </div>
+      <div class="flex min-h-[220px] items-start justify-between">
+        {['left', 'right'].map((side) => (
+          <div class="relative" data-menu>
+            <button class="btn btn-secondary btn-icon" aria-haspopup="menu" aria-expanded="false" aria-label="More actions"><MoreHorizontal aria-hidden="true" /></button>
+            <div class={`menu absolute top-[calc(100%+4px)] ${side === 'left' ? 'left-0' : 'right-0'} w-48 rounded-[10px] border border-line bg-raised p-1 shadow-[var(--shadow-pop)]`} role="menu" data-side={side} hidden>
+              <button class="option w-full" role="menuitem"><Pencil class="size-4 text-muted" aria-hidden="true" /> Rename</button>
+              <button class="option w-full" role="menuitem"><Share2 class="size-4 text-muted" aria-hidden="true" /> Share</button>
+              <button class="option w-full text-danger" role="menuitem"><Trash2 class="size-4" aria-hidden="true" /> Delete</button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </Section>
+
+  <Section
+    id="expand"
+    title="Expanding card"
+    lead="The card grows into its detail view and shrinks back into its slot — the user never loses track of it."
+    rules={['View Transitions API with a shared <code>view-transition-name</code>, 350ms ease-in-out.', 'Esc, backdrop or the close button; the rest is dimmed (stage the focus).']}
+  >
+    <div class="demo">
+      <div class="grid gap-4 sm:grid-cols-3">
+        {albums.map((a) => (
+          <button class="album card overflow-hidden p-0 text-left transition-transform hover:-translate-y-0.5" data-album={a.id}>
+            <span class="album-cover block aspect-[4/3]" style={`--t1:${a.tone}; --t2:${a.tone2}`}></span>
+            <span class="block p-4">
+              <span class="block text-card font-medium">{a.title}</span>
+              <span class="block text-sm text-muted">{a.sub}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+    <div class="album-overlay fixed inset-0 z-[55] grid place-items-center bg-black/40 p-4" id="album-overlay" hidden>
+      <div class="album-detail card w-[min(560px,100%)] overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="album-title">
+        <span class="album-cover block aspect-[16/9]" id="album-cover"></span>
+        <div class="grid gap-3 p-6">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p class="text-xl" id="album-title"></p>
+              <p class="text-muted" id="album-sub"></p>
+            </div>
+            <button class="btn btn-ghost btn-icon -mt-1 -mr-2" id="album-close" aria-label="Close"><X aria-hidden="true" /></button>
+          </div>
+          <p class="text-muted">A collection of prints made with a two-color dot screen. Each piece is a study in how few colors you need.</p>
+        </div>
+      </div>
+    </div>
+  </Section>
+
+  <Section
+    id="sorting"
+    title="Animated sorting"
+    lead="When a list is sorted or filtered, items travel to their new place instead of teleporting."
+    rules={['FLIP: record positions, change the DOM, animate the difference. 260ms ease-in-out.']}
+  >
+    <div class="demo grid gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex gap-1 rounded-[10px] bg-fill-strong p-1" role="group" aria-label="Sort by">
+          {[['name', 'Name'], ['price-asc', 'Price ↑'], ['price-desc', 'Price ↓']].map(([k, l], i) => (
+            <button class="h-8 rounded-md px-3 text-sm font-medium text-muted transition-colors aria-pressed:bg-raised aria-pressed:text-fg aria-pressed:shadow-sm" aria-pressed={i === 0 ? 'true' : 'false'} data-sort={k}>{l}</button>
+          ))}
+        </div>
+        <label class="flex items-center gap-3 text-sm text-muted">In stock only <button class="switch" role="switch" aria-checked="false" id="stock-toggle" aria-label="In stock only"></button></label>
+      </div>
+      <ul class="grid gap-2" id="sort-list">
+        {products.map((p) => (
+          <li class="card flex items-center justify-between px-4 py-3" data-flip={p.id} data-name={p.name} data-price={p.price} data-stock={String(p.stock)}>
+            <span>{p.name} {!p.stock && <span class="text-sm text-muted">· Sold out</span>}</span>
+            <span class="tabular">${p.price}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </Section>
+
+  <Section
+    id="reorder"
+    title="Drag to reorder"
+    lead="The dragged item lifts, the others make room, and it settles into place. Keyboard: focus a handle and use ↑ ↓."
+    rules={['Lift: scale 1.03 + bigger shadow. Others move with FLIP. Drop settles in 200ms.', 'Handle with <code>touch-action: none</code> so it doesn’t fight scrolling.']}
+  >
+    <div class="demo">
+      <ol class="mx-auto grid max-w-[460px] gap-2" id="reorder-list">
+        {tasks.map((t, i) => (
+          <li class="reorder-item card flex items-center gap-3 py-2 pr-4 pl-2" data-flip={`t${i}`}>
+            <button class="drag-handle grid size-8 place-items-center rounded-md text-muted hover:bg-fill" aria-label={`Reorder “${t}”`}><GripVertical class="size-4" aria-hidden="true" /></button>
+            <span>{t}</span>
+          </li>
+        ))}
+      </ol>
+      <p class="sr-only" aria-live="assertive" id="reorder-live"></p>
+    </div>
+  </Section>
+
+  <Section
+    id="undo"
+    title="Animated undo"
+    lead="Delete without asking; offer an undo. The item collapses out and, on undo, animates back into its exact place."
+    rules={['Toast with Undo for ~5s; really delete after it expires.', 'Height collapse is the accepted exception to “only transform/opacity”.']}
+  >
+    <div class="demo grid gap-4">
+      <div class="flex justify-end"><button class="btn btn-secondary btn-sm" id="undo-reset"><RotateCcw aria-hidden="true" /> Reset</button></div>
+      <ul class="card" id="inbox">
+        {inbox.map((m, i) => (
+          <li class="inbox-row" data-i={i}>
+            <div class="flex items-center gap-3 py-2 pr-2 pl-4">
+              <Mail class="size-4 flex-none text-muted" aria-hidden="true" />
+              <span class="min-w-0 flex-1 truncate"><span class="font-medium">{m.from}</span> <span class="text-muted">— {m.subject}</span></span>
+              <button class="btn btn-ghost btn-sm btn-icon" aria-label={`Delete message from ${m.from}`} data-delete><Trash2 aria-hidden="true" /></button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </Section>
+
+  <Section
+    id="cart"
+    title="Fly to cart"
+    lead="A counter changing in a corner goes unseen (change blindness). Fly the item there in an arc and bump the target."
+    rules={['Arc: X with ease-in-out and Y with ease-in → a curve. 600ms.', 'The cart gives one pulse and the badge updates.']}
+  >
+    <div class="demo grid gap-6">
+      <div class="flex items-center justify-between">
+        <p class="section-label">Shop</p>
+        <span class="cart relative grid size-10 place-items-center rounded-lg bg-raised" id="cart" aria-label="Cart">
+          <ShoppingBag class="size-5" aria-hidden="true" />
+          <span class="cart-badge tabular absolute -top-1.5 -right-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] font-medium text-on-accent" id="cart-count" hidden>0</span>
+        </span>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-3">
+        {shop.map((s) => (
+          <div class="card grid gap-3 p-3">
+            <span class="product-img block aspect-square rounded-md" style={`--tone:${s.tone}`} data-tone={s.tone}></span>
+            <div class="flex items-center justify-between gap-2 px-1">
+              <span><span class="block text-card font-medium">{s.name}</span><span class="block text-sm text-muted">{s.price}</span></span>
+              <button class="btn btn-secondary btn-sm" data-add aria-label={`Add ${s.name} to cart`}><Plus aria-hidden="true" /> Add</button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </Section>
+
+  <Section
+    id="spotlight"
+    title="Magnetic & spotlight"
+    lead="Landing-page seasoning: the CTA leans toward the cursor and a soft light follows it over the cards. Desktop only."
+    rules={['Magnetic: ~25% of the distance, capped at 8px; springs back on leave.', 'Spotlight: 300px radial at 6–8% — decoration, never information.']}
+  >
+    <div class="spot-stage rounded-2xl bg-surface p-8 sm:p-12">
+      <div class="mx-auto max-w-[44ch] text-center">
+        <p class="text-2xl">Everything your team ships, in one calm place.</p>
+        <p class="mt-3 text-muted">Move the cursor near the button and over the cards.</p>
+        <div class="magnet-zone mt-8 inline-block p-6" id="magnet">
+          <button class="btn btn-primary magnet-btn h-12 px-6 text-base"><span class="magnet-label flex items-center gap-2">Start free <ArrowRight aria-hidden="true" /></span></button>
+        </div>
+      </div>
+      <div class="mt-4 grid gap-4 sm:grid-cols-3">
+        {[{ i: Zap, t: 'Fast', d: 'Every page under 100ms.' }, { i: Shield, t: 'Private', d: 'Your data stays yours.' }, { i: Gauge, t: 'Measured', d: 'Know what moved the needle.' }].map((f) => (
+          <div class="spot-card rounded-xl border border-line p-5">
+            <f.i class="size-5" aria-hidden="true" />
+            <p class="mt-3 text-card font-medium">{f.t}</p>
+            <p class="text-sm text-muted">{f.d}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </Section>
+
+  <Section
+    id="reveal"
+    title="Mask reveal"
+    lead="Content uncovers itself from behind an invisible edge instead of a plain fade. Editorial — use it sparingly."
+    rules={['Lines: <code>overflow: hidden</code> wrapper + <code>translateY(100%) → 0</code>, staggered 80ms.', 'Image: <code>clip-path: inset(0 100% 0 0) → inset(0)</code>, 700ms ease-in-out.']}
+  >
+    <div class="demo grid gap-6">
+      <div class="flex justify-end"><button class="btn btn-secondary btn-sm" id="replay-reveal"><RotateCcw aria-hidden="true" /> Replay</button></div>
+      <div class="grid items-center gap-8 md:grid-cols-2" id="reveal-stage">
+        <h3 class="text-[40px] leading-[1.05] tracking-[-0.03em]">
+          <span class="reveal-line"><span style="--d:0">Fewer things,</span></span>
+          <span class="reveal-line"><span style="--d:1">made with</span></span>
+          <span class="reveal-line"><span style="--d:2">more care.</span></span>
+        </h3>
+        <div class="reveal-img aspect-[4/3] rounded-xl"></div>
+      </div>
+    </div>
+  </Section>
+</Layout>
+
+<style>
+  /* stagger */
+  .stagger-item { animation: fade-up 300ms var(--ease-out) both; animation-delay: calc(var(--i) * 40ms); }
+  .replaying .stagger-item { animation: none; }
+
+  /* odometer */
+  .odometer :global(.digit) { display: inline-block; height: 1.15em; overflow: hidden; vertical-align: bottom; }
+  .odometer :global(.digit-col) { display: flex; flex-direction: column; transition: translate 500ms var(--ease-in-out); }
+  .odometer :global(.digit-col span) { height: 1.15em; line-height: 1.15em; }
+
+  /* copy morph */
+  .copy-btn :global(svg) { transition: opacity 180ms, scale 180ms var(--ease-out), filter 180ms; }
+  .copy-btn :global(.ic-check), .copy-btn[data-copied] :global(.ic-copy) { opacity: 0; scale: .5; filter: blur(4px); }
+  .copy-btn[data-copied] :global(.ic-check) { opacity: 1; scale: 1; filter: none; }
+  .copy-field.pulse { animation: confirm-ring 500ms var(--ease-out); }
+
+  /* button morph */
+  .morph-btn { position: relative; }
+  .morph-btn > span { position: absolute; transition: opacity 160ms, translate 200ms var(--ease-out), filter 160ms; }
+  .morph-btn > span:not(.m-idle) { opacity: 0; translate: 0 8px; filter: blur(2px); }
+  .morph-btn[data-state='loading'] .m-idle, .morph-btn[data-state='done'] .m-idle { opacity: 0; translate: 0 -8px; filter: blur(2px); }
+  .morph-btn[data-state='loading'] .m-loading, .morph-btn[data-state='done'] .m-done { opacity: 1; translate: 0 0; filter: none; }
+  .morph-btn[data-state='done'] { animation: confirm-pulse 400ms var(--ease-out); }
+
+  /* tabs */
+  .tab-indicator { transition: left 250ms var(--ease-in-out), width 250ms var(--ease-in-out); }
+
+  /* origin-aware menu */
+  .menu[data-side='left'] { transform-origin: top left; }
+  .menu[data-side='right'] { transform-origin: top right; }
+  .menu[data-state='open'] { animation: pop-in calc(160ms * var(--slow, 1)) var(--ease-out); }
+  .menu[data-state='closing'] { animation: pop-out calc(110ms * var(--slow, 1)) var(--ease-in) forwards; }
+  /* "off" = the usual default: grows from the center of the menu, from nothing */
+  :global(.origin-off) .menu { transform-origin: center !important; }
+  :global(.origin-off) .menu[data-state='open'] { animation: grow-from-zero calc(160ms * var(--slow, 1)) var(--ease-out); }
+  :global(.origin-off) .menu[data-state='closing'] { animation: shrink-to-zero calc(110ms * var(--slow, 1)) var(--ease-in) forwards; }
+  @keyframes grow-from-zero { from { transform: scale(0); opacity: 0; } }
+  @keyframes shrink-to-zero { to { transform: scale(0); opacity: 0; } }
+  :global(.origin-slow) { --slow: 6; }
+
+  /* expanding card */
+  .album-cover {
+    background:
+      radial-gradient(circle, rgb(0 0 0 / .18) 1px, transparent 1.6px) 0 0 / 6px 6px,
+      radial-gradient(circle at 30% 30%, var(--t1) 0 30%, transparent 60%),
+      radial-gradient(circle at 75% 70%, var(--t2) 0 25%, transparent 60%), var(--surface);
+  }
+  .album-overlay:not([hidden]) { animation: fade-in 250ms var(--ease-out); }
+
+  /* reorder */
+  .reorder-item { touch-action: auto; }
+  .drag-handle { touch-action: none; cursor: grab; }
+  .reorder-item[data-dragging] { position: relative; z-index: 2; box-shadow: var(--shadow-pop); scale: 1.03; transition: scale 150ms var(--ease-out); }
+  .reorder-item[data-dragging] .drag-handle { cursor: grabbing; }
+
+  /* undo */
+  .inbox-row + .inbox-row { border-top: 1px solid var(--divider); }
+
+  /* cart */
+  .product-img { background: radial-gradient(circle, rgb(0 0 0 / .16) 1px, transparent 1.6px) 0 0 / 6px 6px, var(--tone); }
+  .cart.bump { animation: confirm-pulse 400ms var(--ease-out); }
+
+  /* spotlight */
+  .spot-card {
+    background: radial-gradient(300px circle at var(--x, -999px) var(--y, -999px), color-mix(in srgb, var(--fg) 7%, transparent), transparent 60%), var(--raised);
+  }
+  .magnet-btn, .magnet-label { transition: translate 300ms var(--ease-out); }
+  .magnet-zone[data-active] .magnet-btn, .magnet-zone[data-active] .magnet-label { transition: translate 80ms linear; }
+
+  /* mask reveal */
+  .reveal-line { display: block; overflow: hidden; padding-bottom: .06em; }
+  .reveal-line > span { display: block; }
+  .revealed .reveal-line > span { animation: rise 600ms var(--ease-out) both; animation-delay: calc(var(--d) * 80ms); }
+  @keyframes rise { from { transform: translateY(105%); } }
+  .reveal-img {
+    background: radial-gradient(circle, rgb(0 0 0 / .2) 1.2px, transparent 1.8px) 0 0 / 7px 7px,
+      linear-gradient(135deg, var(--deco-1), var(--deco-2) 55%, var(--deco-3));
+  }
+  .revealed .reveal-img { animation: wipe 700ms var(--ease-in-out) 150ms both; }
+  @keyframes wipe { from { clip-path: inset(0 100% 0 0 round 12px); } to { clip-path: inset(0 0 0 0 round 12px); } }
+</style>
+
+<style is:global>
+  ::view-transition-group(album-card), ::view-transition-group(album-cover) {
+    animation-duration: 350ms; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+</style>
+
+<script>
+  import { animateOut, flip, collapse, expand, replay, toast, reducedMotion, EASE_OUT, EASE_IN, EASE_IN_OUT } from '../scripts/ui';
+
+  /* ───── Easing comparison ───── */
+  const panels = [...document.querySelectorAll<HTMLElement>('.ease-panel')];
+  let easeOpen = false;
+  document.getElementById('play-easing')!.addEventListener('click', () => {
+    easeOpen = !easeOpen;
+    for (const p of panels) {
+      const bouncy = p.dataset.ease === 'bouncy';
+      if (easeOpen) {
+        p.hidden = false;
+        p.animate(
+          bouncy ? [{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }]
+                 : [{ transform: 'scale(.95)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }],
+          { duration: bouncy ? 600 : 200, easing: bouncy ? 'cubic-bezier(.34,1.9,.64,1)' : EASE_OUT },
+        );
+      } else {
+        p.animate(
+          bouncy ? [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(0)', opacity: 0 }]
+                 : [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(.97)', opacity: 0 }],
+          { duration: bouncy ? 600 : 130, easing: bouncy ? 'cubic-bezier(.36,-0.9,.66,0)' : EASE_IN },
+        ).finished.then(() => { if (!easeOpen) p.hidden = true; });
+      }
+    }
+  });
+
+  /* ───── Stagger replay ───── */
+  const staggerList = document.getElementById('stagger-list')!;
+  document.getElementById('replay-stagger')!.addEventListener('click', () => {
+    staggerList.classList.add('replaying');
+    void staggerList.offsetWidth;
+    staggerList.classList.remove('replaying');
+  });
+
+  /* ───── Odometer ───── */
+  const odo = document.getElementById('odometer')!;
+  const fmt = (n: number) => '$' + n.toLocaleString('en-US');
+  const renderOdo = (n: number) => {
+    const text = fmt(n);
+    // Rebuild only when the shape changes (digit count / separators); otherwise just roll columns.
+    const shape = text.replace(/\d/g, '0');
+    if (odo.dataset.shape !== shape) {
+      odo.dataset.shape = shape;
+      odo.innerHTML = '';
+      for (const ch of text) {
+        if (/\d/.test(ch)) {
+          const d = document.createElement('span');
+          d.className = 'digit';
+          const col = document.createElement('span');
+          col.className = 'digit-col';
+          for (let i = 0; i <= 9; i++) { const s = document.createElement('span'); s.textContent = String(i); col.append(s); }
+          d.append(col);
+          odo.append(d);
+        } else odo.append(document.createTextNode(ch));
+      }
+      void odo.offsetWidth;
+    }
+    const cols = [...odo.querySelectorAll<HTMLElement>('.digit-col')];
+    [...text.replace(/\D/g, '')].forEach((digit, i) => (cols[i].style.translate = `0 ${-Number(digit) * 1.15}em`));
+    odo.setAttribute('aria-label', text);
+  };
+  let balance = Number(odo.dataset.value);
+  renderOdo(balance);
+  document.querySelectorAll<HTMLButtonElement>('[data-delta]').forEach((b) =>
+    b.addEventListener('click', () => { balance = Math.max(0, balance + Number(b.dataset.delta)); renderOdo(balance); }),
+  );
+
+  /* ───── Count-up KPIs ───── */
+  const countEls = [...document.querySelectorAll<HTMLElement>('[data-count]')];
+  const countUp = () => countEls.forEach((el) => {
+    const target = Number(el.dataset.count);
+    const prefix = el.dataset.prefix ?? '';
+    if (reducedMotion()) { el.textContent = prefix + target.toLocaleString('en-US'); return; }
+    const start = performance.now();
+    const tick = (t: number) => {
+      const p = Math.min(1, (t - start) / 900);
+      const eased = 1 - Math.pow(1 - p, 4);
+      el.textContent = prefix + Math.round(target * eased).toLocaleString('en-US');
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  const kpiObserver = new IntersectionObserver((entries) => {
+    if (entries.some((e) => e.isIntersecting)) { countUp(); kpiObserver.disconnect(); }
+  }, { threshold: 0.5 });
+  kpiObserver.observe(document.getElementById('kpis')!);
+  document.getElementById('replay-count')!.addEventListener('click', countUp);
+
+  /* ───── Copy: icon morph + pulse ───── */
+  const copyBtn = document.getElementById('copy-btn')!;
+  const copyField = document.getElementById('copy-field')!;
+  let copyTimer = 0;
+  copyBtn.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText('sk-live-51Hx9QaZ2v8KJmD0pT7RcYb4LwNs3Ef6'); } catch {}
+    copyBtn.dataset.copied = '';
+    copyBtn.querySelector('.copy-label')!.textContent = 'Copied';
+    replay(copyField, 'pulse');
+    clearTimeout(copyTimer);
+    copyTimer = window.setTimeout(() => { delete copyBtn.dataset.copied; copyBtn.querySelector('.copy-label')!.textContent = 'Copy'; }, 1800);
+  });
+
+  /* ───── Button morph ───── */
+  const pay = document.getElementById('pay-btn') as HTMLButtonElement;
+  pay.addEventListener('click', () => {
+    if (pay.dataset.state !== 'idle') return;
+    pay.dataset.state = 'loading';
+    pay.setAttribute('aria-busy', 'true');
+    setTimeout(() => {
+      pay.dataset.state = 'done';
+      pay.removeAttribute('aria-busy');
+      setTimeout(() => (pay.dataset.state = 'idle'), 2000);
+    }, 1400);
+  });
+
+  /* ───── Tabs with sliding indicator + slide direction ───── */
+  const tabList = document.getElementById('tabs')!;
+  const tabs = [...tabList.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+  const indicator = tabList.querySelector<HTMLElement>('.tab-indicator')!;
+  const content = document.getElementById('tab-content')!;
+  const copy: Record<string, string> = {
+    Overview: 'Everything about this project at a glance.',
+    Activity: '24 changes this week, most of them on Tuesday.',
+    Members: 'Four people can edit; two can only comment.',
+    Settings: 'Visibility, integrations and danger zone.',
+  };
+  let current = 0;
+  const placeIndicator = (t: HTMLElement) => { indicator.style.left = `${t.offsetLeft + 12}px`; indicator.style.width = `${t.offsetWidth - 24}px`; };
+  const selectTab = (i: number) => {
+    if (i === current) return;
+    const dir = i > current ? 1 : -1;
+    tabs.forEach((t, j) => { t.setAttribute('aria-selected', String(j === i)); t.tabIndex = j === i ? 0 : -1; });
+    placeIndicator(tabs[i]);
+    const name = tabs[i].textContent!.trim();
+    content.innerHTML = `<p class="text-lg">${name}</p><p class="mt-1 text-muted">${copy[name]}</p>`;
+    if (!reducedMotion()) content.animate([{ opacity: 0, transform: `translateX(${24 * dir}px)` }, { opacity: 1, transform: 'none' }], { duration: 250, easing: EASE_OUT });
+    current = i;
+  };
+  tabs.forEach((t, i) => t.addEventListener('click', () => selectTab(i)));
+  tabList.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const i = (current + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+    selectTab(i); tabs[i].focus();
+  });
+  requestAnimationFrame(() => placeIndicator(tabs[0]));
+  document.fonts?.ready.then(() => placeIndicator(tabs[current]));
+
+  /* ───── Origin-aware menus ───── */
+  const originToggle = document.getElementById('origin-toggle')!;
+  originToggle.addEventListener('click', () => {
+    const on = originToggle.getAttribute('aria-checked') !== 'true';
+    originToggle.setAttribute('aria-checked', String(on));
+    document.getElementById('popover')!.classList.toggle('origin-off', !on);
+  });
+  const slowToggle = document.getElementById('origin-slow')!;
+  slowToggle.addEventListener('click', () => {
+    const on = slowToggle.getAttribute('aria-checked') !== 'true';
+    slowToggle.setAttribute('aria-checked', String(on));
+    document.getElementById('popover')!.classList.toggle('origin-slow', on);
+  });
+  document.querySelectorAll<HTMLElement>('[data-menu]').forEach((root) => {
+    const btn = root.querySelector<HTMLButtonElement>('button')!;
+    const menu = root.querySelector<HTMLElement>('.menu')!;
+    const close = () => {
+      if (menu.hidden || menu.dataset.state === 'closing') return;
+      btn.setAttribute('aria-expanded', 'false');
+      animateOut(menu, () => { menu.hidden = true; delete menu.dataset.state; });
+    };
+    btn.addEventListener('click', () => {
+      if (!menu.hidden) return close();
+      menu.hidden = false; menu.dataset.state = 'open'; btn.setAttribute('aria-expanded', 'true');
+    });
+    menu.addEventListener('click', close);
+    document.addEventListener('pointerdown', (e) => { if (!root.contains(e.target as Node)) close(); });
+    root.addEventListener('keydown', (e) => { if (e.key === 'Escape') { close(); btn.focus(); } });
+  });
+
+  /* ───── Expanding card (View Transitions) ───── */
+  const overlay = document.getElementById('album-overlay')!;
+  const detail = overlay.querySelector<HTMLElement>('.album-detail')!;
+  const detailCover = document.getElementById('album-cover')!;
+  let openCard: HTMLElement | null = null;
+  const vt = (cb: () => void) => {
+    const doc = document as any;
+    if (!doc.startViewTransition || reducedMotion()) return cb();
+    doc.startViewTransition(cb);
+  };
+  const name = (el: HTMLElement | null, n: string) => el && (el.style.viewTransitionName = n);
+  document.querySelectorAll<HTMLElement>('[data-album]').forEach((card) => card.addEventListener('click', () => {
+    openCard = card;
+    name(card, 'album-card'); name(card.querySelector('.album-cover'), 'album-cover');
+    vt(() => {
+      name(card, ''); name(card.querySelector('.album-cover'), '');
+      detailCover.setAttribute('style', card.querySelector('.album-cover')!.getAttribute('style')!);
+      document.getElementById('album-title')!.textContent = card.querySelector('.text-card')!.textContent;
+      document.getElementById('album-sub')!.textContent = card.querySelector('.text-sm')!.textContent;
+      name(detail, 'album-card'); name(detailCover, 'album-cover');
+      overlay.hidden = false;
+    });
+    setTimeout(() => document.getElementById('album-close')!.focus(), 360);
+  }));
+  const closeAlbum = () => {
+    if (overlay.hidden || !openCard) return;
+    const card = openCard;
+    vt(() => {
+      name(detail, ''); name(detailCover, '');
+      overlay.hidden = true;
+      name(card, 'album-card'); name(card.querySelector('.album-cover'), 'album-cover');
+    });
+    setTimeout(() => { name(card, ''); name(card.querySelector('.album-cover'), ''); card.focus(); }, 400);
+  };
+  document.getElementById('album-close')!.addEventListener('click', closeAlbum);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) closeAlbum(); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAlbum(); });
+
+  /* ───── Animated sorting (FLIP) ───── */
+  const sortList = document.getElementById('sort-list')!;
+  const sortBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-sort]')];
+  const stock = document.getElementById('stock-toggle')!;
+  let sortKey = 'name';
+  const applySort = () => flip(sortList, () => {
+    const items = [...sortList.children] as HTMLElement[];
+    items.sort((a, b) => sortKey === 'name' ? a.dataset.name!.localeCompare(b.dataset.name!)
+      : (Number(a.dataset.price) - Number(b.dataset.price)) * (sortKey === 'price-asc' ? 1 : -1));
+    const onlyStock = stock.getAttribute('aria-checked') === 'true';
+    items.forEach((el) => { el.hidden = onlyStock && el.dataset.stock === 'false'; sortList.append(el); });
+  });
+  sortBtns.forEach((b) => b.addEventListener('click', () => {
+    sortBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    sortKey = b.dataset.sort!;
+    applySort();
+  }));
+  stock.addEventListener('click', () => { stock.setAttribute('aria-checked', String(stock.getAttribute('aria-checked') !== 'true')); applySort(); });
+  applySort();
+
+  /* ───── Drag to reorder ───── */
+  const rList = document.getElementById('reorder-list')!;
+  const live = document.getElementById('reorder-live')!;
+  // Moves a sibling (never the dragged item, so pointer capture survives) and animates it
+  // from wherever it visually is right now — even mid-animation — to its new slot.
+  const moveSibling = (sibling: HTMLElement, mutate: () => void) => {
+    const before = sibling.getBoundingClientRect().top;
+    sibling.getAnimations().forEach((a) => a.cancel());
+    mutate();
+    const after = sibling.getBoundingClientRect().top;
+    if (!reducedMotion() && before !== after) {
+      sibling.animate([{ transform: `translateY(${before - after}px)` }, { transform: 'none' }], { duration: 200, easing: EASE_OUT });
+    }
+  };
+  let dragging = false;
+  rList.addEventListener('pointerdown', (e) => {
+    const handle = (e.target as HTMLElement).closest<HTMLElement>('.drag-handle');
+    if (!handle || dragging || e.button !== 0) return;
+    e.preventDefault();
+    dragging = true;
+    const item = handle.closest<HTMLElement>('.reorder-item')!;
+    item.getAnimations().forEach((a) => a.cancel());
+    const startY = e.clientY;
+    const startTop = item.offsetTop;                       // layout position, ignores transforms
+    const first = rList.firstElementChild as HTMLElement;
+    const last = rList.lastElementChild as HTMLElement;
+    const minTop = first.offsetTop;
+    const maxTop = last.offsetTop + last.offsetHeight - item.offsetHeight;
+    item.dataset.dragging = '';
+    document.documentElement.style.userSelect = 'none';
+    document.documentElement.style.cursor = 'grabbing';
+    try { handle.setPointerCapture(e.pointerId); } catch {}
+
+    const onMove = (ev: PointerEvent) => {
+      if (ev.pointerId !== e.pointerId) return;
+      let top = startTop + (ev.clientY - startY);
+      // rubber band past the ends of the list
+      if (top < minTop) top = minTop - (minTop - top) * 0.2;
+      if (top > maxTop) top = maxTop + (top - maxTop) * 0.2;
+      const mid = top + item.offsetHeight / 2;
+      // loop: a fast move can pass several items in one frame
+      for (;;) {
+        const next = item.nextElementSibling as HTMLElement | null;
+        const prev = item.previousElementSibling as HTMLElement | null;
+        if (next && mid > next.offsetTop + next.offsetHeight / 2) {
+          moveSibling(next, () => rList.insertBefore(next, item));
+        } else if (prev && mid < prev.offsetTop + prev.offsetHeight / 2) {
+          moveSibling(prev, () => rList.insertBefore(prev, item.nextElementSibling));
+        } else break;
+      }
+      item.style.translate = `0 ${top - item.offsetTop}px`;
+    };
+    const onUp = (ev: PointerEvent) => {
+      if (ev.pointerId !== e.pointerId) return;
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      document.documentElement.style.userSelect = '';
+      document.documentElement.style.cursor = '';
+      const from = item.style.translate || '0 0';
+      item.style.translate = '';
+      delete item.dataset.dragging;
+      dragging = false;
+      if (!reducedMotion()) item.animate([{ translate: from }, { translate: '0 0' }], { duration: 200, easing: EASE_OUT });
+      const pos = [...rList.children].indexOf(item) + 1;
+      live.textContent = `${item.textContent!.trim()}, position ${pos} of ${rList.children.length}`;
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  });
+  rList.addEventListener('keydown', (e) => {
+    const handle = (e.target as HTMLElement).closest<HTMLElement>('.drag-handle');
+    if (!handle || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+    e.preventDefault();
+    const item = handle.closest<HTMLElement>('.reorder-item')!;
+    const target = (e.key === 'ArrowUp' ? item.previousElementSibling : item.nextElementSibling?.nextElementSibling ?? null) as HTMLElement | null;
+    if (e.key === 'ArrowDown' && !item.nextElementSibling) return;
+    if (e.key === 'ArrowUp' && !target) return;
+    flip(rList, () => rList.insertBefore(item, target), 200);
+    handle.focus();
+    const pos = [...rList.children].indexOf(item) + 1;
+    live.textContent = `${item.textContent!.trim()}, position ${pos} of ${rList.children.length}`;
+  });
+
+  /* ───── Animated undo ───── */
+  const inboxEl = document.getElementById('inbox')!;
+  const original = inboxEl.innerHTML;
+  inboxEl.addEventListener('click', async (e) => {
+    const btn = (e.target as HTMLElement).closest('[data-delete]');
+    if (!btn) return;
+    const row = btn.closest<HTMLElement>('.inbox-row')!;
+    const next = row.nextElementSibling;
+    const who = row.querySelector('.font-medium')!.textContent;
+    await collapse(row);
+    row.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+    row.remove();
+    toast(`Message from ${who} deleted`, {
+      action: {
+        label: 'Undo',
+        onClick: () => {
+          next && next.isConnected ? inboxEl.insertBefore(row, next) : inboxEl.append(row);
+          row.style.overflow = '';
+          expand(row);
+        },
+      },
+    });
+  });
+  document.getElementById('undo-reset')!.addEventListener('click', () => { inboxEl.innerHTML = original; });
+
+  /* ───── Fly to cart in an arc ───── */
+  const cart = document.getElementById('cart')!;
+  const count = document.getElementById('cart-count')!;
+  let items = 0;
+  document.querySelectorAll<HTMLButtonElement>('[data-add]').forEach((btn) => btn.addEventListener('click', () => {
+    const img = btn.closest('.card')!.querySelector<HTMLElement>('.product-img')!;
+    const from = img.getBoundingClientRect();
+    const to = cart.getBoundingClientRect();
+    const bump = () => { items++; count.hidden = false; count.textContent = String(items); replay(cart, 'bump'); };
+    if (reducedMotion()) return bump();
+    const size = 40;
+    const outer = document.createElement('div');
+    const inner = document.createElement('div');
+    Object.assign(outer.style, { position: 'fixed', left: `${from.left + from.width / 2 - size / 2}px`, top: `${from.top + from.height / 2 - size / 2}px`, zIndex: '80', pointerEvents: 'none' });
+    Object.assign(inner.style, { width: `${size}px`, height: `${size}px`, borderRadius: '8px', background: img.dataset.tone, boxShadow: 'var(--shadow-pop)' });
+    outer.append(inner);
+    document.body.append(outer);
+    const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+    const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+    const duration = 600;
+    outer.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${dx}px)` }], { duration, easing: EASE_IN_OUT, fill: 'forwards' });
+    inner.animate([{ transform: 'translateY(0) scale(1)' }, { transform: `translateY(${dy}px) scale(.35)` }], { duration, easing: 'cubic-bezier(0.55, 0, 1, 0.45)', fill: 'forwards' })
+      .finished.then(() => { outer.remove(); bump(); });
+  }));
+
+  /* ───── Magnetic button + spotlight (desktop only) ───── */
+  const fine = matchMedia('(pointer: fine)').matches;
+  const zone = document.getElementById('magnet')!;
+  const mBtn = zone.querySelector<HTMLElement>('.magnet-btn')!;
+  const mLabel = zone.querySelector<HTMLElement>('.magnet-label')!;
+  if (fine && !reducedMotion()) {
+    zone.addEventListener('pointermove', (e) => {
+      const r = mBtn.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2);
+      const dy = e.clientY - (r.top + r.height / 2);
+      const cap = (v: number, m: number) => Math.max(-m, Math.min(m, v));
+      zone.dataset.active = '';
+      mBtn.style.translate = `${cap(dx * 0.25, 8)}px ${cap(dy * 0.25, 8)}px`;
+      mLabel.style.translate = `${cap(dx * 0.1, 3)}px ${cap(dy * 0.1, 3)}px`;
+    });
+    zone.addEventListener('pointerleave', () => { delete zone.dataset.active; mBtn.style.translate = ''; mLabel.style.translate = ''; });
+    document.querySelectorAll<HTMLElement>('.spot-card').forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--x', `${e.clientX - r.left}px`);
+        card.style.setProperty('--y', `${e.clientY - r.top}px`);
+      });
+      card.addEventListener('pointerleave', () => { card.style.removeProperty('--x'); card.style.removeProperty('--y'); });
+    });
+  }
+
+  /* ───── Mask reveal ───── */
+  const stage = document.getElementById('reveal-stage')!;
+  const revealObs = new IntersectionObserver((entries) => {
+    if (entries.some((e) => e.isIntersecting)) { stage.classList.add('revealed'); revealObs.disconnect(); }
+  }, { threshold: 0.4 });
+  revealObs.observe(stage);
+  document.getElementById('replay-reveal')!.addEventListener('click', () => {
+    stage.classList.remove('revealed'); void stage.offsetWidth; stage.classList.add('revealed');
+  });
+</script>

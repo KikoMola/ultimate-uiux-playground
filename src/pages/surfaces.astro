@@ -1,0 +1,215 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Section from '../components/Section.astro';
+import { Check, X } from '@lucide/astro';
+
+const glass = [
+  { id: 'clear', name: 'Clear', spec: 'blur 2 · tint 4%', dark: false },
+  { id: 'frosted', name: 'Frosted', spec: 'blur 24 · tint 35%', dark: false },
+  { id: 'liquid', name: 'Liquid', spec: 'blur 4 · sat 180%', dark: false },
+  { id: 'satin', name: 'Satin', spec: 'blur 48 · tint 55%', dark: false },
+  { id: 'smoked', name: 'Smoked', spec: 'blur 16 · tint 45%', dark: true },
+  { id: 'tinted', name: 'Tinted', spec: 'blur 18 · accent 22%', dark: false },
+  { id: 'pearl', name: 'Pearl', spec: 'blur 28 · sheen', dark: false },
+  { id: 'obsidian', name: 'Obsidian', spec: 'blur 10 · dark gloss', dark: true },
+];
+---
+
+<Layout>
+  <Section
+    id="concentric"
+    title="Concentric radius"
+    lead="A rounded element inside another one shares its center: inner = outer − border − padding. Move the sliders."
+    rules={[
+      'Never reuse the parent’s radius on a child (the classic <code>rounded-xl</code> inside <code>rounded-xl</code>).',
+      'Floor at half the outer radius, so the formula never produces sharp corners.',
+      'When the gap is ≥ 2× the outer radius, corners aren’t read together: the child uses its own radius.',
+    ]}
+  >
+    <div class="demo grid gap-8">
+      <div class="grid gap-6 sm:grid-cols-3">
+        <label class="grid gap-2">
+          <span class="flex justify-between text-sm"><span class="text-muted">Outer radius</span><output class="tabular" id="o-r">16</output></span>
+          <input type="range" min="8" max="32" step="2" value="16" id="r" />
+        </label>
+        <label class="grid gap-2">
+          <span class="flex justify-between text-sm"><span class="text-muted">Padding</span><output class="tabular" id="o-p">6</output></span>
+          <input type="range" min="2" max="40" step="2" value="6" id="p" />
+        </label>
+        <label class="grid gap-2">
+          <span class="flex justify-between text-sm"><span class="text-muted">Border</span><output class="tabular" id="o-b">1</output></span>
+          <input type="range" min="0" max="2" step="1" value="1" id="b" />
+        </label>
+      </div>
+
+      <div class="grid gap-6 md:grid-cols-2">
+        <figure class="grid gap-3">
+          <figcaption class="section-label flex items-center gap-1.5"><X class="size-3.5" aria-hidden="true" /> Same radius</figcaption>
+          <div class="nest-outer" data-variant="naive">
+            <div class="nest-inner grid h-24 place-items-center text-sm"><span>radius <span class="tabular" data-inner-label>16</span></span></div>
+          </div>
+        </figure>
+        <figure class="grid gap-3">
+          <figcaption class="section-label flex items-center gap-1.5"><Check class="size-3.5" aria-hidden="true" /> Concentric</figcaption>
+          <div class="nest-outer" data-variant="concentric">
+            <div class="nest-inner grid h-24 place-items-center text-sm"><span>radius <span class="tabular" data-inner-label>9</span></span></div>
+          </div>
+        </figure>
+      </div>
+      <p class="font-mono text-sm text-muted" id="formula" aria-live="polite"></p>
+    </div>
+  </Section>
+
+  <Section
+    id="glass"
+    title="Glass materials"
+    lead="Eight recipes, all over the same backdrop. Glass only makes sense over varied content — over a flat background there is nothing to blur."
+    rules={[
+      'Thin light border + top inner highlight + <code>saturate()</code> with <code>blur()</code> = clean glass.',
+      'Readable text whatever passes behind; fallback without <code>backdrop-filter</code>; honors <code>prefers-reduced-transparency</code>.',
+      'Seasoning: one or two places per product (here, the mobile top bar is frosted).',
+    ]}
+  >
+    <div class="rt-notice mb-4 items-center justify-between gap-4 rounded-xl bg-surface px-4 py-3 text-sm">
+      <span class="text-muted">Your system asks for reduced transparency, so the glass falls back to solid surfaces — as it should.</span>
+      <label class="flex flex-none items-center gap-3">Preview glass
+        <button class="switch" role="switch" aria-checked="false" id="force-glass" aria-label="Preview glass anyway"></button>
+      </label>
+    </div>
+    <div class="glass-stage relative overflow-hidden rounded-2xl p-6 sm:p-8" id="glass-stage">
+      <div class="glass-bg" aria-hidden="true"></div>
+      <div class="relative grid grid-cols-2 gap-4 sm:grid-cols-4">
+        {
+          glass.map((g, i) => (
+            <div class={`glass-card glass-${g.id} flex aspect-[3/4] flex-col justify-end rounded-2xl p-4`} data-dark={g.dark}>
+              <p class="text-card font-medium">{g.name}</p>
+              <p class="flex justify-between font-mono text-[11px] opacity-80">
+                <span>{g.spec}</span>
+                <span>0{i + 1}</span>
+              </p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </Section>
+
+  <Section
+    id="metal"
+    title="Metal materials"
+    lead="Not transparent: gradients that imitate reflections. For small decorative pieces, never for large app surfaces."
+    rules={[
+      'Chrome: five high-contrast bands — light, dark, light, dark, light.',
+      'Brushed aluminium: a soft gradient + 1px lines every 3px.',
+    ]}
+  >
+    <div class="demo grid gap-6 sm:grid-cols-2">
+      <div class="metal-chrome grid aspect-[16/10] content-between rounded-2xl p-5 text-[#1d1d1b]">
+        <span class="text-sm font-medium tracking-[0.08em] uppercase">Pro</span>
+        <div>
+          <p class="text-lg font-medium">Chrome</p>
+          <p class="font-mono text-[11px]">Metal · 5 reflective bands</p>
+        </div>
+      </div>
+      <div class="metal-aluminium grid aspect-[16/10] content-between rounded-2xl p-5 text-[#1d1d1b]">
+        <span class="text-sm font-medium tracking-[0.08em] uppercase">Team</span>
+        <div>
+          <p class="text-lg font-medium">Aluminium</p>
+          <p class="font-mono text-[11px]">Metal · brushed · anodised</p>
+        </div>
+      </div>
+    </div>
+  </Section>
+</Layout>
+
+<style>
+  input[type='range'] { accent-color: var(--accent); width: 100%; }
+
+  .nest-outer {
+    --r: 16px; --p: 6px; --b: 1px;
+    border-radius: var(--r); padding: var(--p); border: var(--b) solid var(--border-input);
+    background: var(--raised);
+  }
+  .nest-inner { background: var(--accent); color: var(--on-accent); border-radius: var(--inner); }
+
+  /* Glass backdrop: palette colors + a halftone dot screen (a nod to the palettes' origin) */
+  .glass-stage { background: var(--canvas); isolation: isolate; }
+  .glass-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 6% 8%, var(--deco-1) 0 12%, transparent 26%),
+      radial-gradient(circle at 78% 14%, var(--deco-2) 0 10%, transparent 26%),
+      radial-gradient(circle at 50% 62%, var(--deco-3) 0 10%, transparent 26%),
+      linear-gradient(180deg, transparent 14%, var(--fg) 14% 24%, transparent 24% 60%, var(--deco-1) 60% 68%, transparent 68%);
+  }
+  .glass-bg::after {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle, rgb(0 0 0 / .16) 1px, transparent 1.6px) 0 0 / 6px 6px;
+    mix-blend-mode: multiply;
+  }
+  .glass-card { color: #1d1b16; }
+  .glass-card[data-dark='true'] { color: #f7f5f1; }
+
+  .glass-clear { background: #FFFFFF0A; backdrop-filter: blur(2px); border: 1px solid #FFFFFFB3; box-shadow: inset 0 1px 0 #FFF; }
+  .glass-frosted { background: #FFFFFF59; backdrop-filter: blur(24px) saturate(140%); border: 1px solid #FFFFFF8C; }
+  .glass-liquid { background: #FFFFFF0F; backdrop-filter: blur(4px) saturate(180%);
+                  box-shadow: inset 0 2px 1px #FFFFFFE6, inset 0 -2px 1px #FFFFFF59, inset 0 0 28px #FFFFFF59; }
+  .glass-satin { background: #FAF9F68C; backdrop-filter: blur(48px); border: 1px solid #FFFFFF66; }
+  .glass-smoked { background: #14141373; backdrop-filter: blur(16px) saturate(120%); border: 1px solid #FFFFFF24; }
+  .glass-tinted { background: color-mix(in srgb, var(--accent) 22%, transparent); backdrop-filter: blur(18px) saturate(160%);
+                  border: 1px solid #FFFFFF59; }
+  .glass-pearl { background: linear-gradient(140deg, #FFFFFFA6, #ECE8F459 45%, #E8F2EE73); backdrop-filter: blur(28px); }
+  .glass-obsidian { background: linear-gradient(165deg, #FFFFFF29, #0A0A0AB8 40%); backdrop-filter: blur(10px);
+                    box-shadow: inset 0 1px 0 #FFFFFF59; }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass-card { background: rgb(255 255 255 / .85); }
+    .glass-card[data-dark='true'] { background: rgb(20 20 19 / .9); }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .glass-stage:not(.force-glass) .glass-card,
+    .glass-stage:not(.force-glass) .glass-card[data-dark='true'] { backdrop-filter: none; background: var(--raised); color: var(--fg); }
+  }
+  .rt-notice { display: none; }
+  @media (prefers-reduced-transparency: reduce) { .rt-notice { display: flex; } }
+
+  .metal-chrome { background: linear-gradient(180deg, #F7F7F5, #9C9B97 36%, #EDEDEA 50%, #55544F 64%, #D4D3CF);
+                  box-shadow: inset 0 1px 0 #FFF; }
+  .metal-aluminium { background: repeating-linear-gradient(90deg, #FFFFFF14 0 1px, transparent 1px 3px),
+                       linear-gradient(180deg, #D9D9D6, #B7B6B2 55%, #CFCECA); }
+</style>
+
+<script>
+  const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+  const [r, p, b] = [$('r'), $('p'), $('b')];
+  const OWN_RADIUS = 8; // the child's natural radius (a button's)
+
+  const update = () => {
+    const R = +r.value, P = +p.value, B = +b.value;
+    const gap = P + B;
+    const concentric = R - B - P;
+    let inner: number, why: string;
+    if (gap >= 2 * R) { inner = OWN_RADIUS; why = `gap ${gap} ≥ 2×${R} → independent, own radius ${OWN_RADIUS}`; }
+    else if (concentric < R / 2) { inner = R / 2; why = `${R} − ${B} − ${P} = ${concentric} → floor at ${R}/2 = ${R / 2}`; }
+    else { inner = concentric; why = `${R} − ${B} − ${P} = ${inner}`; }
+
+    $('o-r').value = String(R); $('o-p').value = String(P); $('o-b').value = String(B);
+    document.querySelectorAll<HTMLElement>('.nest-outer').forEach((el) => {
+      el.style.setProperty('--r', `${R}px`);
+      el.style.setProperty('--p', `${P}px`);
+      el.style.setProperty('--b', `${B}px`);
+      const value = el.dataset.variant === 'naive' ? R : inner;
+      el.style.setProperty('--inner', `${value}px`);
+      el.querySelector('[data-inner-label]')!.textContent = String(value);
+    });
+    document.getElementById('formula')!.textContent = `inner radius: ${why}`;
+  };
+  [r, p, b].forEach((i) => i.addEventListener('input', update));
+
+  const force = document.getElementById('force-glass')!;
+  force.addEventListener('click', () => {
+    const on = force.getAttribute('aria-checked') !== 'true';
+    force.setAttribute('aria-checked', String(on));
+    document.getElementById('glass-stage')!.classList.toggle('force-glass', on);
+  });
+  update();
+</script>

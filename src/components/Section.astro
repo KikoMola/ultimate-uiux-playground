@@ -1,0 +1,40 @@
+---
+import { Check } from '@lucide/astro';
+
+interface Props {
+  id: string;
+  title: string;
+  lead: string;
+  /** Rules this example applies. HTML allowed (for <code>). */
+  rules?: string[];
+}
+const { id, title, lead, rules = [] } = Astro.props;
+---
+
+<section id={id} class="scroll-mt-20 py-16 first:pt-0 lg:scroll-mt-12" data-section>
+  <header class="mb-8 max-w-[65ch]">
+    <h2 class="text-xl">{title}</h2>
+    <p class="mt-2 text-muted">{lead}</p>
+  </header>
+  <slot />
+  {
+    rules.length > 0 && (
+      <ul class="mt-6 grid max-w-[75ch] gap-2 text-sm text-muted" aria-label="Rules applied">
+        {rules.map((rule) => (
+          <li class="flex gap-2">
+            <Check class="mt-[3px] size-3.5 flex-none" aria-hidden="true" />
+            <span class="rule" set:html={rule} />
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</section>
+
+<style>
+  .rule :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.95em;
+    color: var(--fg);
+  }
+</style>

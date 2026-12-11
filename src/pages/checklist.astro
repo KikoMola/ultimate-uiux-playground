@@ -1,0 +1,130 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Section from '../components/Section.astro';
+import { Ban, RotateCcw } from '@lucide/astro';
+
+const never = [
+  ['“Claude cards”', 'Small cards with a colored left or top stripe and a loud status badge. Use a list, a table or a neutral card.', '/layout#status'],
+  ['Two-tone headings', 'Part of the heading in the accent color. A heading is one color.', '/layout#status'],
+  ['The native select look', 'Arrow glued to the edge, unstyled gray dropdown. Use a styled, animated listbox.', '/components#select'],
+  ['Layout shift on form errors', 'Always reserve the message slot under the input.', '/components#forms'],
+  ['AI tells', 'The purple gradient, emoji as icons, ✨ as decoration.', '/#color'],
+];
+
+const checklist: [string, string[]][] = [
+  ['Hierarchy & restraint', [
+    'The squint test passes: one headline and one primary button per view',
+    'Only one element per view is visually “special”; at most one decorative effect per component',
+    'One primary action per screen; advanced options behind progressive disclosure',
+  ]],
+  ['System', [
+    'Every spacing value is on the 8-point grid (4px half-steps only inside components)',
+    'At most 5 font sizes from the scale; card titles smaller than section titles',
+    'Weights 400 / 400–500; no italic headings; at most 2 font families',
+    'Big headings: tighter tracking and line height, text-wrap: balance',
+    'No decorative eyebrows, fake badges or duplicate CTAs; real photos or none',
+    'Neutrals + one accent, only for actions and active states',
+    'Every text/background pair ≥ 4.5:1 (≥ 3:1 for large text and UI parts)',
+  ]],
+  ['Layout & surfaces', [
+    'Gap between groups ≥ 2× the gap inside them',
+    'Groups separated by space and a section label, not lines',
+    'No doubled lines; dividers 6–8%, between rows only, inset to the text',
+    'Tables: horizontal lines only, numbers right-aligned with tabular-nums',
+    'Nested rounded elements are concentric',
+    'Icons aligned optically',
+    'Glass only over varied content, readable, with fallbacks',
+    'File names and IDs truncated in the middle, full text on hover',
+  ]],
+  ['Forms', [
+    'Visible labels above inputs; placeholders only as examples',
+    'Reserved error slot — no layout shift; validate on blur or submit',
+    'No native select look: padded chevron, animated listbox, keyboard support',
+    'Search inputs: discreet × inside, only with a value; Esc clears',
+  ]],
+  ['Interaction & states', [
+    'Hover, pressed, focus-visible, disabled and loading states everywhere',
+    'Touch targets ≥ 44×44px',
+    'Empty, loading and error states designed',
+    'Feedback in under 100ms; loading shown in place without width changes',
+    'Animated undo for deletions; confirm dialogs only for irreversible actions',
+    'Confirmed actions pulse; overlays dim the rest',
+  ]],
+  ['Motion', [
+    'Transform/opacity only, interruptible, honors prefers-reduced-motion',
+    'Dropdowns ≤ 250ms, exits shorter, popovers from 0.95 and from their trigger',
+    'No bounce on everyday UI',
+    'Nothing teleports',
+    'Transition matches the relationship between screens and the navigation direction',
+    'Every gesture has a visible, non-gesture alternative',
+  ]],
+];
+const total = checklist.reduce((n, [, items]) => n + items.length, 0);
+---
+
+<Layout>
+  <Section id="never" title="Never ship" lead="These scream “vibecoded” louder than anything else. Each one links to the example that replaces it.">
+    <ul class="card">
+      {never.map(([t, d, href]) => (
+        <li class="[&+li]:border-t [&+li]:border-line">
+          <a href={href} class="flex items-start gap-3 px-4 py-4 transition-colors hover:bg-fill">
+            <Ban class="mt-0.5 size-4 flex-none text-danger" aria-hidden="true" />
+            <span>
+              <span class="block text-card font-medium">{t}</span>
+              <span class="block text-sm text-muted">{d}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </Section>
+
+  <Section id="checklist" title="Checklist" lead="Run it before delivering any screen. Your ticks are saved in this browser.">
+    <div class="mb-6 flex items-center justify-between gap-4">
+      <div class="flex flex-1 items-center gap-4">
+        <div class="h-1.5 max-w-[240px] flex-1 rounded-full bg-fill-strong">
+          <div class="progress h-full rounded-full bg-accent transition-[width] duration-300" style="width:0%"></div>
+        </div>
+        <span class="tabular text-sm text-muted"><span id="done">0</span> / {total}</span>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="reset-checklist"><RotateCcw aria-hidden="true" /> Reset</button>
+    </div>
+    <div class="grid gap-8">
+      {checklist.map(([group, items], g) => (
+        <div>
+          <p class="section-label px-4 pb-2">{group}</p>
+          <ul class="card">
+            {items.map((item, i) => (
+              <li class="[&+li]:border-t [&+li]:border-line">
+                <label class="flex cursor-pointer items-start gap-3 px-4 py-3 transition-colors hover:bg-fill">
+                  <input type="checkbox" class="check mt-1 size-4 flex-none" data-key={`${g}-${i}`} />
+                  <span class="text-card">{item}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </Section>
+</Layout>
+
+<style>
+  .check { accent-color: var(--accent); }
+  label:has(.check:checked) span { color: var(--muted); }
+</style>
+
+<script>
+  const KEY = 'ultimate-ui-checklist';
+  const boxes = [...document.querySelectorAll<HTMLInputElement>('.check')];
+  const saved = new Set<string>(JSON.parse(localStorage.getItem(KEY) ?? '[]'));
+  const update = () => {
+    const done = boxes.filter((b) => b.checked).length;
+    document.getElementById('done')!.textContent = String(done);
+    document.querySelector<HTMLElement>('.progress')!.style.width = `${(done / boxes.length) * 100}%`;
+    localStorage.setItem(KEY, JSON.stringify(boxes.filter((b) => b.checked).map((b) => b.dataset.key)));
+  };
+  boxes.forEach((b) => { b.checked = saved.has(b.dataset.key!); b.addEventListener('change', update); });
+  document.getElementById('reset-checklist')!.addEventListener('click', () => { boxes.forEach((b) => (b.checked = false)); update(); });
+  update();
+</script>
