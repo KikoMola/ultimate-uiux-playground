@@ -1,5 +1,7 @@
 ---
 import { Plus } from '@lucide/astro';
+import { SKILL_REPO } from '../data/nav';
+import GitHubMark from './GitHubMark.astro';
 ---
 
 <!-- The cover: the notebook's title, measured like everything else in it, beside its most
@@ -11,6 +13,9 @@ import { Plus } from '@lucide/astro';
     <p class="mt-3 max-w-[46ch] text-muted">
       The small decisions that make an interface feel cared for, drawn live. Every magenta mark is
       measured from the real element, so it changes when the element does.
+    </p>
+    <p class="mt-6">
+      <a href={SKILL_REPO} class="btn btn-secondary"><GitHubMark /> Read the skill on GitHub</a>
     </p>
   </div>
 

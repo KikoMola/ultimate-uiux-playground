@@ -1,6 +1,7 @@
 ---
 import { Search } from '@lucide/astro';
-import { nav, hrefFor } from '../data/nav';
+import { nav, hrefFor, SKILL_REPO } from '../data/nav';
+import GitHubMark from './GitHubMark.astro';
 import PaletteSwitcher from './PaletteSwitcher.astro';
 
 interface Props {
@@ -21,9 +22,12 @@ const { current } = Astro.props;
     <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
       <path d="M3 6v12M21 6v12M3 12h18M1 14l4-4M19 14l4-4" />
     </svg>
-    <a href="/" class="grid leading-tight">
+    <a href={nav[0].href} class="grid leading-tight">
       <span class="brand-name">Ultimate UI</span>
       <span class="text-sm text-muted">Workshop notebook</span>
+    </a>
+    <a href={SKILL_REPO} class="btn btn-ghost btn-icon -mr-3 ml-auto text-muted hover:text-fg" aria-label="The ultimate-uiux skill on GitHub" title="The skill on GitHub">
+      <GitHubMark />
     </a>
   </div>
 

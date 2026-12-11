@@ -1,3 +1,6 @@
+/** Where the patterns come from: the ultimate-uiux skill. */
+export const SKILL_REPO = 'https://github.com/KikoMola/ultimate-uiux';
+
 export interface NavItem {
   id: string;
   title: string;
