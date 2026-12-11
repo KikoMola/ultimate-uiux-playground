@@ -67,7 +67,10 @@ const { current } = Astro.props;
 </aside>
 
 <style>
+  /* Named so it stays put across page navigations. In-page transitions (e.g. a dialog opening over
+     everything) set [data-vt-in-page] so the sidebar is captured with the page and dims with it. */
   .sidebar { view-transition-name: sidebar; }
+  :global(:root[data-vt-in-page]) .sidebar { view-transition-name: none; }
   .sidebar-nav { scrollbar-width: thin; scrollbar-color: var(--fill-strong) transparent; }
   .nav-link[aria-current='location'] {
     background: color-mix(in srgb, var(--accent) 12%, transparent);

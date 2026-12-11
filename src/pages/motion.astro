@@ -426,6 +426,9 @@ const albums = [
 
   /* expanding card */
   .album-cover {
+    /* The cover morphs as its own view-transition group, outside the card's clip, so it needs its
+       own corners: card radius 12 − 1px border = 11 → concentric with the card. */
+    border-radius: 11px 11px 0 0;
     background:
       radial-gradient(circle, rgb(0 0 0 / .18) 1px, transparent 1.6px) 0 0 / 6px 6px,
       radial-gradient(circle at 30% 30%, var(--t1) 0 30%, transparent 60%),
@@ -654,10 +657,16 @@ const albums = [
   const detail = overlay.querySelector<HTMLElement>('.album-detail')!;
   const detailCover = document.getElementById('album-cover')!;
   let openCard: HTMLElement | null = null;
+  let vtActive = 0; // a new transition (e.g. Esc mid-open) skips the running one; keep the flag until the last ends
   const vt = (cb: () => void) => {
     const doc = document as any;
     if (!doc.startViewTransition || reducedMotion()) return cb();
-    doc.startViewTransition(cb);
+    const root = document.documentElement;
+    root.dataset.vtInPage = ''; // capture the sidebar with the page so the backdrop dims it too
+    vtActive++;
+    const t = doc.startViewTransition(cb);
+    t.ready.catch(() => {}); // rejects when skipped by the next transition: expected, not an error
+    t.finished.finally(() => { if (--vtActive === 0) delete root.dataset.vtInPage; });
   };
   const name = (el: HTMLElement | null, n: string) => el && (el.style.viewTransitionName = n);
   document.querySelectorAll<HTMLElement>('[data-album]').forEach((card) => card.addEventListener('click', () => {
