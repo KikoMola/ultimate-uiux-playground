@@ -292,7 +292,7 @@ const albums = [
     id="undo"
     title="Animated undo"
     lead="Delete without asking; offer an undo. The item collapses out and, on undo, animates back into its exact place."
-    rules={['Toast with Undo for ~5s; really delete after it expires.', 'Height collapse is the accepted exception to “only transform/opacity”.']}
+    rules={['Toast with Undo for ~5s; really delete after it expires.', 'A draining bar shows the time left; hover or focus pauses it.', 'Height collapse is the accepted exception to “only transform/opacity”.']}
   >
     <div class="demo grid gap-4">
       <div class="flex justify-end"><button class="btn btn-secondary btn-sm" id="undo-reset"><RotateCcw aria-hidden="true" /> Reset</button></div>

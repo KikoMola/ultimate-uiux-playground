@@ -41,24 +41,52 @@ export function toast(message: string, opts: ToastOptions = {}) {
   text.textContent = message;
   el.append(text);
 
+  const duration = opts.duration ?? 5000;
   let expired = true;
+  let closed = false;
   const close = () => {
-    clearTimeout(timer);
+    if (closed) return;
+    closed = true;
+    life.cancel();
     animateOut(el, () => el.remove());
   };
 
+  // The toast's lifetime is an Animation, so pausing it pauses the countdown too.
+  // Toasts with an action show it as a draining bar: the time left to change your mind.
+  let life: Animation;
   if (opts.action) {
     const btn = document.createElement('button');
     btn.className = 'btn';
     btn.textContent = opts.action.label;
     btn.addEventListener('click', () => { expired = false; opts.action!.onClick(); close(); });
-    el.append(btn);
+    const bar = document.createElement('span');
+    bar.className = 'toast-timer';
+    bar.setAttribute('aria-hidden', 'true');
+    el.append(btn, bar);
+    life = bar.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration, easing: 'linear', fill: 'forwards' });
+  } else {
+    life = new Animation(new KeyframeEffect(null, null, duration), document.timeline);
+    life.play();
   }
+  life.finished.then(() => { if (expired) opts.onExpire?.(); close(); }, () => {});
+
+  // Hold the countdown while the user is pointing at it, focused on it, or away from the tab.
+  let hovered = false;
+  let focused = false;
+  const sync = () => {
+    if (closed) return;
+    hovered || focused || document.hidden ? life.pause() : life.play();
+  };
+  el.addEventListener('pointerenter', () => { hovered = true; sync(); });
+  el.addEventListener('pointerleave', () => { hovered = false; sync(); });
+  el.addEventListener('focusin', () => { focused = true; sync(); });
+  el.addEventListener('focusout', (e) => { focused = el.contains(e.relatedTarget as Node); sync(); });
+  document.addEventListener('visibilitychange', sync);
+  life.finished.finally(() => document.removeEventListener('visibilitychange', sync)).catch(() => {});
 
   // Only one toast at a time keeps it calm.
   region.querySelectorAll('.toast').forEach((t) => (t as HTMLElement).remove());
   region.append(el);
-  const timer = setTimeout(() => { if (expired) opts.onExpire?.(); close(); }, opts.duration ?? 5000);
   return { close };
 }
 
