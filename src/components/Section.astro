@@ -1,4 +1,6 @@
 ---
+import { Link, Check } from '@lucide/astro';
+
 interface Props {
   id: string;
   title: string;
@@ -13,7 +15,15 @@ const { id, title, lead, rules = [] } = Astro.props;
      and stay in view while a long specimen scrolls past. Narrower: they follow the specimen. -->
 <section id={id} class="section scroll-mt-20 py-16 first:pt-0 lg:scroll-mt-12" data-section>
   <header class="section-head mb-8 max-w-[65ch]">
-    <h2 class="text-xl">{title}</h2>
+    <div class="flex items-center gap-2">
+      <h2 class="text-xl">{title}</h2>
+      <!-- Beside the heading, not inside it (keeps the heading's name clean for screen readers).
+           Always in the layout so nothing shifts when it appears on hover/focus. -->
+      <button class="copy-link btn btn-ghost" data-copy-link={id} aria-label={`Copy link to ${title}`} title="Copy link">
+        <Link class="cl-link" aria-hidden="true" />
+        <Check class="cl-check" aria-hidden="true" />
+      </button>
+    </div>
     <p class="mt-2 text-muted">{lead}</p>
   </header>
   <div class="section-body min-w-0">
@@ -40,9 +50,43 @@ const { id, title, lead, rules = [] } = Astro.props;
   .note :global(code) { font-family: var(--font-mono); font-size: .9em; color: var(--fg); }
   .note :global(em) { color: var(--fg); }
 
+  /* Copy link: quiet until you reach for the heading; icon morphs to a check once copied */
+  .copy-link { position: relative; width: 28px; height: 28px; padding: 0; border-radius: 6px; color: var(--muted);
+               opacity: 0; transition: opacity 150ms, background-color 150ms, color 150ms; }
+  .section-head:hover .copy-link, .copy-link:focus-visible, .copy-link[data-copied] { opacity: 1; }
+  .copy-link:hover { color: var(--fg); }
+  @media (hover: none) { .copy-link { opacity: .6; } } /* touch: no hover to reveal it */
+  .copy-link :global(svg) { position: absolute; width: 16px; height: 16px;
+                            transition: opacity 180ms, scale 180ms var(--ease-out), filter 180ms; }
+  .copy-link :global(.cl-check), .copy-link[data-copied] :global(.cl-link) { opacity: 0; scale: .5; filter: blur(4px); }
+  .copy-link[data-copied] :global(.cl-check) { opacity: 1; scale: 1; filter: none; color: var(--success); }
+
   @media (min-width: 1280px) {
     .section { display: grid; grid-template-columns: minmax(0, 1fr) 232px; column-gap: 48px; align-content: start; }
     .section-head, .section-body { grid-column: 1; }
     .notes { grid-column: 2; grid-row: 2; margin-top: 0; position: sticky; top: 48px; align-self: start; }
   }
 </style>
+
+<script>
+  import { toast } from '../scripts/ui';
+
+  // One delegated listener for every section on the page (Astro bundles this script once).
+  document.addEventListener('click', async (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-copy-link]');
+    if (!btn) return;
+    const url = new URL(location.href);
+    url.hash = btn.dataset.copyLink!;
+    history.replaceState(null, '', url.hash); // the address bar agrees with what was copied, no scroll jump
+    try {
+      await navigator.clipboard.writeText(url.href);
+    } catch {
+      toast('Couldn’t copy. The link is in the address bar.');
+      return;
+    }
+    btn.dataset.copied = '';
+    clearTimeout(Number(btn.dataset.timer));
+    btn.dataset.timer = String(setTimeout(() => delete btn.dataset.copied, 1500));
+    toast('Link copied');
+  });
+</script>
