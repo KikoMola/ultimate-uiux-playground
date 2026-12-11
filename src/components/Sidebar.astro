@@ -1,5 +1,5 @@
 ---
-import { Search, Shapes } from '@lucide/astro';
+import { Search } from '@lucide/astro';
 import { nav, hrefFor } from '../data/nav';
 import PaletteSwitcher from './PaletteSwitcher.astro';
 
@@ -16,10 +16,15 @@ const { current } = Astro.props;
   class="sidebar fixed inset-y-0 left-0 z-50 flex w-[min(80vw,288px)] flex-col bg-canvas lg:w-72"
   aria-label="Examples"
 >
-  <div class="flex h-16 flex-none items-center gap-2 px-6">
-    <Shapes class="size-5 text-accent" aria-hidden="true" />
-    <a href="/" class="text-base font-medium tracking-[-0.01em]">Ultimate UI</a>
-    <span class="text-sm text-muted">playground</span>
+  <div class="flex h-20 flex-none items-center gap-3 px-7">
+    <!-- mark: a dimension line, the notebook's one recurring gesture -->
+    <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 6v12M21 6v12M3 12h18M1 14l4-4M19 14l4-4" />
+    </svg>
+    <a href="/" class="grid leading-tight">
+      <span class="brand-name">Ultimate UI</span>
+      <span class="text-sm text-muted">Workshop notebook</span>
+    </a>
   </div>
 
   <div class="flex-none px-4 pb-4">
@@ -37,15 +42,18 @@ const { current } = Astro.props;
 
   <nav class="sidebar-nav flex-1 overflow-y-auto px-4 pb-8" aria-label="All examples">
     {
-      nav.map((group) => (
+      nav.map((group, i) => (
         <div class="mt-6 first:mt-2">
-          <p class="section-label px-3 pb-2">{group.title}</p>
+          <p class="flex items-baseline gap-3 px-3 pb-2 text-card font-medium">
+            <span class="sheet-no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            {group.title}
+          </p>
           <ul class="grid gap-0.5">
             {group.items.map((item) => (
               <li>
                 <a
                   href={hrefFor(group, item)}
-                  class="nav-link flex h-8 items-center rounded-md px-3 text-card text-muted transition-colors hover:bg-fill hover:text-fg"
+                  class="nav-link flex h-8 items-center rounded-md pr-3 pl-[42px] text-card text-muted transition-colors hover:bg-fill hover:text-fg"
                   data-nav-link
                   data-page={group.href}
                   data-id={item.id}
@@ -61,7 +69,14 @@ const { current } = Astro.props;
     }
   </nav>
 
-  <div class="flex-none px-4 py-4">
+  <div class="grid flex-none gap-1 border-t border-line px-4 py-3">
+    <button class="btn btn-ghost h-11 w-full justify-between px-3 font-normal" data-measure-toggle role="switch" aria-checked="true">
+      <span class="flex items-center gap-2 text-muted">
+        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6v12M21 6v12M3 12h18" /></svg>
+        Measurements
+      </span>
+      <span class="switch" aria-hidden="true"></span>
+    </button>
     <PaletteSwitcher />
   </div>
 </aside>
@@ -71,6 +86,12 @@ const { current } = Astro.props;
      everything) set [data-vt-in-page] so the sidebar is captured with the page and dims with it. */
   .sidebar { view-transition-name: sidebar; }
   :global(:root[data-vt-in-page]) .sidebar { view-transition-name: none; }
+  .brand-mark { width: 24px; height: 24px; flex: none; fill: none; stroke: var(--note); stroke-width: 1.5; stroke-linecap: round; }
+  .brand-name { font-family: var(--font-condensed); font-weight: 600; font-size: var(--text-lg); letter-spacing: -0.01em; }
+  .sheet-no { width: 18px; flex: none; font-family: var(--font-mono); font-size: var(--text-sm); color: var(--muted); font-variant-numeric: tabular-nums; }
+  /* the switch mirrors the button's own aria-checked */
+  [data-measure-toggle][aria-checked='true'] .switch { background: var(--accent); }
+  [data-measure-toggle][aria-checked='true'] .switch::after { translate: 16px 0; background: var(--on-accent); }
   .sidebar-nav { scrollbar-width: thin; scrollbar-color: var(--fill-strong) transparent; }
   .nav-link[aria-current='location'] {
     background: color-mix(in srgb, var(--accent) 12%, transparent);

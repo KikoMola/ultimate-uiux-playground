@@ -1,6 +1,4 @@
 ---
-import { Check } from '@lucide/astro';
-
 interface Props {
   id: string;
   title: string;
@@ -11,30 +9,40 @@ interface Props {
 const { id, title, lead, rules = [] } = Astro.props;
 ---
 
-<section id={id} class="scroll-mt-20 py-16 first:pt-0 lg:scroll-mt-12" data-section>
-  <header class="mb-8 max-w-[65ch]">
+<!-- Wide screens: the rules sit in the margin as notes, beside the specimen they describe,
+     and stay in view while a long specimen scrolls past. Narrower: they follow the specimen. -->
+<section id={id} class="section scroll-mt-20 py-16 first:pt-0 lg:scroll-mt-12" data-section>
+  <header class="section-head mb-8 max-w-[65ch]">
     <h2 class="text-xl">{title}</h2>
     <p class="mt-2 text-muted">{lead}</p>
   </header>
-  <slot />
+  <div class="section-body min-w-0">
+    <slot />
+  </div>
   {
     rules.length > 0 && (
-      <ul class="mt-6 grid max-w-[75ch] gap-2 text-sm text-muted" aria-label="Rules applied">
-        {rules.map((rule) => (
-          <li class="flex gap-2">
-            <Check class="mt-[3px] size-3.5 flex-none" aria-hidden="true" />
-            <span class="rule" set:html={rule} />
-          </li>
-        ))}
-      </ul>
+      <aside class="notes" aria-label={`Notes on ${title}`}>
+        <p class="notes-label">Notes</p>
+        <ul class="grid gap-3">
+          {rules.map((rule) => <li class="note" set:html={rule} />)}
+        </ul>
+      </aside>
     )
   }
 </section>
 
 <style>
-  .rule :global(code) {
-    font-family: var(--font-mono);
-    font-size: 0.95em;
-    color: var(--fg);
+  .notes { margin-top: 24px; max-width: 65ch; }
+  .notes-label { font-family: var(--font-mono); font-size: var(--text-sm); font-weight: 500; color: var(--note); margin-bottom: 12px; }
+  /* Each note hangs off a short leader line, the way a drawing's notes point back at it. */
+  .note { position: relative; padding-left: 24px; font-size: var(--text-card); line-height: 1.5; color: var(--muted); }
+  .note::before { content: ''; position: absolute; left: 0; top: .75em; width: 14px; height: 1px; background: var(--note); }
+  .note :global(code) { font-family: var(--font-mono); font-size: .9em; color: var(--fg); }
+  .note :global(em) { color: var(--fg); }
+
+  @media (min-width: 1280px) {
+    .section { display: grid; grid-template-columns: minmax(0, 1fr) 232px; column-gap: 48px; align-content: start; }
+    .section-head, .section-body { grid-column: 1; }
+    .notes { grid-column: 2; grid-row: 2; margin-top: 0; position: sticky; top: 48px; align-self: start; }
   }
 </style>

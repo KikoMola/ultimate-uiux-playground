@@ -30,7 +30,7 @@ const projects = [
       <div class="grid gap-3">
         <p class="section-label">Variants</p>
         <div class="flex flex-wrap items-center gap-3">
-          <button class="btn btn-primary"><Plus aria-hidden="true" /> New project</button>
+          <button class="btn btn-primary" data-rl="h:left"><Plus aria-hidden="true" /> New project</button>
           <button class="btn btn-secondary"><Download aria-hidden="true" /> Export</button>
           <button class="btn btn-ghost">Cancel</button>
           <button class="btn btn-danger"><Trash2 aria-hidden="true" /> Delete</button>
@@ -45,7 +45,7 @@ const projects = [
           <button class="btn btn-primary w-[120px]" disabled aria-busy="true">
             <Loader class="animate-[spin_800ms_linear_infinite]" aria-hidden="true" /> Saving
           </button>
-          <button class="btn btn-secondary btn-sm">Small</button>
+          <button class="btn btn-secondary btn-sm" data-rl="h">Small</button>
         </div>
       </div>
       <p class="max-w-[60ch] text-muted">
@@ -77,10 +77,10 @@ const projects = [
           <input class="input" id="f-name" name="name" autocomplete="name" required aria-describedby="f-name-msg" data-error="Enter your full name." />
           <div class="field-message" id="f-name-msg"><span class="msg-help"></span><span class="msg-error"><CircleAlert aria-hidden="true" /><span></span></span></div>
         </div>
-        <div class="field">
+        <div class="field" data-rl="gap">
           <label class="field-label" for="f-email">Work email</label>
-          <input class="input" id="f-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="e.g. alex@company.com" required aria-describedby="f-email-msg" data-error="Enter an email like name@company.com." />
-          <div class="field-message" id="f-email-msg"><span class="msg-help">We’ll send the invite here.</span><span class="msg-error"><CircleAlert aria-hidden="true" /><span></span></span></div>
+          <input class="input" data-rl="h:left" id="f-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="e.g. alex@company.com" required aria-describedby="f-email-msg" data-error="Enter an email like name@company.com." />
+          <div class="field-message" data-rl="h" id="f-email-msg"><span class="msg-help">We’ll send the invite here.</span><span class="msg-error"><CircleAlert aria-hidden="true" /><span></span></span></div>
         </div>
         <div class="field">
           <label class="field-label" for="f-company">Company <span class="optional">(optional)</span></label>

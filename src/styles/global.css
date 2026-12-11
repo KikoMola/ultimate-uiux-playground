@@ -4,8 +4,11 @@
    Type scale: ratio 1.25, 5 steps (+ hero for landings) → typography.md
    Spacing: Tailwind's 4px base; we only use even steps (8-point grid) → layout-spacing.md */
 @theme {
-  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+  /* One superfamily with an engineering pedigree: Sans for text, Condensed for sheet titles
+     (title-block lettering), Mono only for measured values and sheet numbers. */
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-condensed: "IBM Plex Sans Condensed", "IBM Plex Sans", ui-sans-serif, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
   --text-*: initial;
   --text-sm: 0.8rem;            /* 12.8px — labels, captions, table headers */
@@ -51,6 +54,7 @@
   --color-deco-1: var(--deco-1);
   --color-deco-2: var(--deco-2);
   --color-deco-3: var(--deco-3);
+  --color-note: var(--note);
 }
 
 /* ───────────────────────── Palettes ─────────────────────────
@@ -76,6 +80,7 @@
   --deco-1: #3A5BFF;
   --deco-2: #FF4F7B;
   --deco-3: #FFB800;
+  --note: #B0179A;          /* annotation ink, 5.1:1 surface · 5.5:1 canvas */
   --shadow-pop: 0 12px 32px -8px rgb(29 27 22 / 0.18), 0 2px 6px rgb(29 27 22 / 0.06);
 }
 
@@ -99,6 +104,7 @@
   --deco-1: #2F7A44;
   --deco-2: #B8E04B;
   --deco-3: #16341F;
+  --note: #A3137F;          /* 5.7:1 surface */
   --shadow-pop: 0 12px 32px -8px rgb(22 52 31 / 0.2), 0 2px 6px rgb(22 52 31 / 0.06);
 }
 
@@ -122,6 +128,7 @@
   --deco-1: #ECE9E3;
   --deco-2: #9A9A9A;
   --deco-3: #3D3D3D;
+  --note: #FF7AD9;          /* 8.1:1 canvas */
   --shadow-pop: 0 16px 40px -8px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.3);
 }
 
@@ -151,9 +158,8 @@
 
 /* ───────────────────────── Components ───────────────────────── */
 @layer components {
-  /* Section label: 12.8px uppercase, letter-spaced, muted → layout-spacing.md */
-  .section-label { font-size: var(--text-sm); text-transform: uppercase; letter-spacing: .08em;
-                   font-weight: 500; color: var(--muted); }
+  /* Section label: small, medium, muted. Sentence case: size and color already make it a label. */
+  .section-label { font-size: var(--text-sm); font-weight: 500; color: var(--muted); }
 
   .kbd { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 5px;
          font-family: var(--font-mono); font-size: 11px; color: var(--muted);
@@ -180,8 +186,20 @@
   .btn-icon { width: 40px; padding: 0; }
   .btn-sm.btn-icon { width: 32px; }
 
-  /* Demo frame */
-  .demo { background: var(--surface); border-radius: 16px; padding: 32px; }
+  /* Demo stage: a sheet of 8px grid paper (the same 8-point grid the spacing rules use),
+     a heavier line every 64px. Small radius: at 32px padding the children keep their own. */
+  .demo { --grid: color-mix(in srgb, var(--fg) 4.5%, transparent);
+          --grid-major: color-mix(in srgb, var(--fg) 8%, transparent);
+          background-color: var(--surface);
+          background-image:
+            linear-gradient(var(--grid-major) 1px, transparent 1px), linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+            linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+          background-size: 64px 64px, 64px 64px, 8px 8px, 8px 8px;
+          background-position: -1px -1px;
+          border: 1px solid var(--divider); border-radius: 6px; padding: 20px; }
+  @media (min-width: 640px) { .demo { padding: 32px; } }
+  /* A figure is caption + specimen: pack them at the top, so side-by-side figures line up */
+  figure.grid { align-content: start; }
   .card { background: var(--raised); border-radius: 12px; border: 1px solid var(--divider); }
 
   /* Forms → forms.md */
@@ -271,6 +289,24 @@
   .phone-screen { position: relative; height: 100%; border-radius: 30px; /* 40 − 10 → concentric */
                   overflow: hidden; background: var(--canvas); isolation: isolate; }
 }
+
+/* ───────────────────────── Redlines (scripts/redlines.ts) ───────────────────────── */
+.rl-overlay { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible;
+              pointer-events: none; z-index: 5; --rl-halo: var(--surface); }
+[data-rl-host].rl-on-canvas > .rl-overlay { --rl-halo: var(--canvas); }
+.rl-line, .rl-tick { stroke: var(--note); stroke-width: 1; }
+.rl-tick { stroke-width: 1.5; }
+.rl-ext { stroke: var(--note); stroke-width: 1; opacity: .45; }
+.rl-dot { fill: var(--note); }
+.rl-label { fill: var(--note); font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+            font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--rl-halo);
+            stroke-width: 4px; stroke-linejoin: round; }
+html[data-measure="off"] .rl-overlay { display: none; }
+/* The cover's marks draw themselves once (the page's only unprompted motion) */
+.rl-overlay[data-intro] :is(.rl-line, .rl-tick) { stroke-dasharray: 80; stroke-dashoffset: 80;
+  animation: rl-draw 700ms var(--ease-out) 200ms forwards; }
+.rl-overlay[data-intro] :is(.rl-ext, .rl-dot, .rl-label) { animation: fade-in 300ms var(--ease-out) 600ms backwards; }
+@keyframes rl-draw { to { stroke-dashoffset: 0; } }
 
 /* ───────────────────────── Keyframes ───────────────────────── */
 @keyframes listbox-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } }

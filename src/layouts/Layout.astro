@@ -4,6 +4,7 @@ import { Menu, X, Search } from '@lucide/astro';
 import Sidebar from '../components/Sidebar.astro';
 import CommandPalette from '../components/CommandPalette.astro';
 import PaletteSwitcher from '../components/PaletteSwitcher.astro';
+import Cover from '../components/Cover.astro';
 import { nav } from '../data/nav';
 
 interface Props {
@@ -12,6 +13,8 @@ interface Props {
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const group = nav.find((g) => (g.href.replace(/\/$/, '') || '/') === path);
+const sheet = group ? nav.indexOf(group) + 1 : 0;
+const isCover = path === '/';
 const { title = group?.title ?? 'Ultimate UI' } = Astro.props;
 ---
 
@@ -26,13 +29,14 @@ const { title = group?.title ?? 'Ultimate UI' } = Astro.props;
       (() => {
         const p = localStorage.getItem('palette');
         if (['riso', 'forest', 'mono'].includes(p)) document.documentElement.dataset.palette = p;
+        if (localStorage.getItem('measure') === 'off') document.documentElement.dataset.measure = 'off';
       })();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
     />
   </head>
   <body class="min-h-dvh">
@@ -64,13 +68,19 @@ const { title = group?.title ?? 'Ultimate UI' } = Astro.props;
     <Sidebar current={path} />
 
     <main id="main" class="lg:pl-72">
-      <div class="mx-auto max-w-[960px] px-6 pt-12 pb-32 lg:px-12 lg:pt-24">
+      <div class="mx-auto max-w-[960px] px-6 pt-12 pb-32 lg:px-12 lg:pt-24 xl:max-w-[1336px]">
+        {isCover && <Cover />}
         {
           group && (
-            <header class="mb-16 max-w-[65ch]">
-              <p class="section-label">Ultimate UI</p>
-              <h1 class="mt-2 text-2xl">{group.title}</h1>
-              <p class="mt-3 text-lg text-muted">{group.description}</p>
+            <header class="title-block mb-20">
+              <div class="tb-main">
+                {isCover ? <h2 class="sheet-title">{group.title}</h2> : <h1 class="sheet-title">{group.title}</h1>}
+                <p class="mt-3 max-w-[52ch] text-lg text-muted">{group.description}</p>
+              </div>
+              <dl class="tb-meta">
+                <div><dt>Sheet</dt><dd>{String(sheet).padStart(2, '0')} of {String(nav.length).padStart(2, '0')}</dd></div>
+                <div><dt>Specimens</dt><dd>{group.items.length}</dd></div>
+              </dl>
             </header>
           )
         }
@@ -86,6 +96,25 @@ const { title = group?.title ?? 'Ultimate UI' } = Astro.props;
     ></div>
 
     <style>
+      /* Title block: the box in the corner of a technical drawing that names the sheet. */
+      .title-block { display: grid; grid-template-columns: minmax(0, 1fr); border: 1px solid var(--tb-line);
+                     --tb-line: color-mix(in srgb, var(--fg) 22%, transparent); }
+      .tb-main { padding: 24px; }
+      .sheet-title { font-family: var(--font-condensed); font-weight: 600; font-size: var(--text-hero);
+                     line-height: 1; letter-spacing: -0.015em; }
+      .tb-meta { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--tb-line); }
+      .tb-meta > div { padding: 12px 24px; }
+      .tb-meta > div + div { border-left: 1px solid var(--tb-line); }
+      .tb-meta dt { font-size: var(--text-sm); color: var(--muted); }
+      .tb-meta dd { font-family: var(--font-mono); font-size: var(--text-base); font-variant-numeric: tabular-nums; }
+      @media (min-width: 768px) {
+        .title-block { grid-template-columns: minmax(0, 1fr) 176px; }
+        .tb-main { padding: 32px; }
+        .tb-meta { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; border-top: 0; border-left: 1px solid var(--tb-line); }
+        .tb-meta > div { display: flex; flex-direction: column; justify-content: end; padding: 16px 24px; }
+        .tb-meta > div + div { border-left: 0; border-top: 1px solid var(--tb-line); }
+      }
+
       .topbar {
         background: color-mix(in srgb, var(--canvas) 80%, transparent);
         -webkit-backdrop-filter: blur(16px) saturate(140%);
@@ -104,6 +133,9 @@ const { title = group?.title ?? 'Ultimate UI' } = Astro.props;
 
     <script>
       import { reducedMotion, toast } from '../scripts/ui';
+      import { initRedlines } from '../scripts/redlines';
+
+      initRedlines();
 
       const ORDER = ['riso', 'forest', 'mono'];
       const NAMES: Record<string, string> = { riso: 'Riso', forest: 'Forest', mono: 'Mono' };

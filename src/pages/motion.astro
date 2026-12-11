@@ -122,7 +122,7 @@ const albums = [
     rules={['Icon crossfade 180ms with <code>scale(.5)</code> + <code>blur(4px)</code>. Back after ~1.8s.', 'One pulse, never a loop.']}
   >
     <div class="demo">
-      <div class="mx-auto grid max-w-[460px] gap-2">
+      <div class="mx-auto grid max-w-[460px] grid-cols-[minmax(0,1fr)] gap-2">
         <span class="field-label">API key</span>
         <div class="copy-field flex h-10 items-center gap-2 rounded-lg border border-border-input bg-raised pr-1 pl-3" id="copy-field">
           <code class="flex min-w-0 flex-1 font-mono text-sm" title="sk-live-51Hx9QaZ2v8KJmD0pT7RcYb4LwNs3Ef6">
@@ -163,7 +163,7 @@ const albums = [
   >
     <div class="demo">
       <div class="card overflow-hidden">
-        <div class="relative flex gap-1 px-2 pt-2" role="tablist" id="tabs" aria-label="Project">
+        <div class="relative flex gap-1 overflow-x-auto px-2 pt-2 [scrollbar-width:none]" role="tablist" id="tabs" aria-label="Project">
           {['Overview', 'Activity', 'Members', 'Settings'].map((t, i) => (
             <button class="tab h-10 rounded-md px-3 text-card text-muted transition-colors hover:text-fg aria-selected:text-fg" role="tab" aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-i={i}>{t}</button>
           ))}
@@ -294,7 +294,7 @@ const albums = [
     lead="Delete without asking; offer an undo. The item collapses out and, on undo, animates back into its exact place."
     rules={['Toast with Undo for ~5s; really delete after it expires.', 'A draining bar shows the time left; hover or focus pauses it.', 'Height collapse is the accepted exception to “only transform/opacity”.']}
   >
-    <div class="demo grid gap-4">
+    <div class="demo grid grid-cols-[minmax(0,1fr)] gap-4">
       <div class="flex justify-end"><button class="btn btn-secondary btn-sm" id="undo-reset"><RotateCcw aria-hidden="true" /> Reset</button></div>
       <ul class="card" id="inbox">
         {inbox.map((m, i) => (

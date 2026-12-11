@@ -45,14 +45,14 @@ const glass = [
       <div class="grid gap-6 md:grid-cols-2">
         <figure class="grid gap-3">
           <figcaption class="section-label flex items-center gap-1.5"><X class="size-3.5" aria-hidden="true" /> Same radius</figcaption>
-          <div class="nest-outer" data-variant="naive">
-            <div class="nest-inner grid h-24 place-items-center text-sm"><span>radius <span class="tabular" data-inner-label>16</span></span></div>
+          <div class="nest-outer" data-variant="naive" data-rl="r">
+            <div class="nest-inner grid h-24 place-items-center text-sm" data-rl="r:tl2"><span>radius <span class="tabular" data-inner-label>16</span></span></div>
           </div>
         </figure>
         <figure class="grid gap-3">
           <figcaption class="section-label flex items-center gap-1.5"><Check class="size-3.5" aria-hidden="true" /> Concentric</figcaption>
-          <div class="nest-outer" data-variant="concentric">
-            <div class="nest-inner grid h-24 place-items-center text-sm"><span>radius <span class="tabular" data-inner-label>9</span></span></div>
+          <div class="nest-outer" data-variant="concentric" data-rl="r:tr">
+            <div class="nest-inner grid h-24 place-items-center text-sm" data-rl="r:tr2"><span>radius <span class="tabular" data-inner-label>9</span></span></div>
           </div>
         </figure>
       </div>

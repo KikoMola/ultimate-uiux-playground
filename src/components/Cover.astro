@@ -1,0 +1,42 @@
+---
+import { Plus } from '@lucide/astro';
+---
+
+<!-- The cover: the notebook's title, measured like everything else in it, beside its most
+     characteristic drawing, a primary button specified down to the pixel (drawn at 2×). -->
+<section class="cover rl-on-canvas mb-24 grid items-center gap-12 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]" data-rl-host>
+  <div>
+    <h1 class="cover-title" data-rl="h:left">Ultimate UI</h1>
+    <p class="mt-4 text-lg text-fg">A workshop notebook</p>
+    <p class="mt-3 max-w-[46ch] text-muted">
+      The small decisions that make an interface feel cared for, drawn live. Every magenta mark is
+      measured from the real element, so it changes when the element does.
+    </p>
+  </div>
+
+  <figure class="grid gap-3">
+    <div class="demo cover-stage grid place-items-center" data-rl-host data-rl-intro>
+      <div class="cover-zoom">
+        <!-- a drawing of a button, not a control: nothing to click or tab to -->
+        <span class="btn btn-primary" data-rl="h:left r pl gap type" aria-hidden="true"><Plus data-rl="w:out" />New project</span>
+      </div>
+    </div>
+    <figcaption class="section-label">Primary button, enlarged</figcaption>
+  </figure>
+</section>
+
+<style>
+  .cover-title {
+    font-family: var(--font-condensed);
+    font-weight: 600;
+    font-size: clamp(3.5rem, 7vw, 7rem);
+    white-space: nowrap; /* one line: the mark beside it then reads the type size itself */
+    line-height: 1; /* box height = font size, so the mark on its left reads the real size */
+    letter-spacing: -0.02em;
+  }
+  .cover-stage { --rl-scale: 1.5; min-height: 280px; padding: 56px 24px; }
+  .cover-zoom { zoom: var(--rl-scale); }
+  @media (min-width: 640px) {
+    .cover-stage { --rl-scale: 2; min-height: 320px; padding: 64px 48px; }
+  }
+</style>

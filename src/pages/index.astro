@@ -103,7 +103,7 @@ const pairs = [
       '400 for text, 400–500 for headings. Never italic headings.',
       'The bigger the text, the tighter the letter-spacing and line height.',
       '<code>text-wrap: balance</code> on headings — no single word alone on the last line.',
-      'At most two families: one sans for text, one for headings (here: Geist for both).',
+      'At most two families: one for text, one for headings (here one superfamily, IBM Plex: Sans for text, Condensed for sheet titles, Mono only for measurements).',
     ]}
   >
     <div class="grid gap-6 md:grid-cols-2">
@@ -151,7 +151,7 @@ const pairs = [
       <ul class="grid gap-3">
         {
           spacing.map((s) => (
-            <li class="grid grid-cols-[48px_1fr] items-center gap-4">
+            <li class="grid grid-cols-[48px_minmax(0,1fr)] items-center gap-4">
               <span class="tabular font-mono text-sm text-muted">{s}</span>
               <span class="h-3 rounded-sm bg-accent/80" style={`width:${s * 4}px; max-width:100%`} />
             </li>
@@ -164,9 +164,9 @@ const pairs = [
       <figure class="grid gap-3">
         <figcaption class="section-label flex items-center gap-1.5"><X class="size-3.5" aria-hidden="true" /> Cramped</figcaption>
         <div class="demo !p-2">
-          <div class="grid gap-1">
-            {['Invoices', 'Customers', 'Reports'].map((t) => (
-              <div class="card !rounded-md p-2">
+          <div class="grid gap-1" data-rl="gap">
+            {['Invoices', 'Customers', 'Reports'].map((t, i) => (
+              <div class="card !rounded-md p-2" data-rl={i === 2 ? 'pl' : undefined}>
                 <p class="text-card font-medium">{t}</p>
                 <p class="text-sm text-muted">Updated 2 minutes ago</p>
               </div>
@@ -177,9 +177,9 @@ const pairs = [
       <figure class="grid gap-3">
         <figcaption class="section-label flex items-center gap-1.5"><Check class="size-3.5" aria-hidden="true" /> Breathing</figcaption>
         <div class="demo !p-6">
-          <div class="grid gap-4">
-            {['Invoices', 'Customers', 'Reports'].map((t) => (
-              <div class="card p-4">
+          <div class="grid gap-4" data-rl="gap">
+            {['Invoices', 'Customers', 'Reports'].map((t, i) => (
+              <div class="card p-4" data-rl={i === 2 ? 'pl' : undefined}>
                 <p class="text-card font-medium">{t}</p>
                 <p class="mt-1 text-sm text-muted">Updated 2 minutes ago</p>
               </div>
