@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Section from '../components/Section.astro';
 import { Ban, RotateCcw } from '@lucide/astro';
+import { withBase } from '../data/nav';
 
 const never = [
   ['“Claude cards”', 'Small cards with a colored left or top stripe and a loud status badge. Use a list, a table or a neutral card.', '/layout#status'],
@@ -67,7 +68,7 @@ const total = checklist.reduce((n, [, items]) => n + items.length, 0);
     <ul class="card">
       {never.map(([t, d, href]) => (
         <li class="[&+li]:border-t [&+li]:border-line">
-          <a href={href} class="flex items-start gap-3 px-4 py-4 transition-colors hover:bg-fill">
+          <a href={withBase(href)} class="flex items-start gap-3 px-4 py-4 transition-colors hover:bg-fill">
             <Ban class="mt-0.5 size-4 flex-none text-danger" aria-hidden="true" />
             <span>
               <span class="block text-card font-medium">{t}</span>

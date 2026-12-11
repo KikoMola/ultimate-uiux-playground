@@ -1,6 +1,11 @@
 /** Where the patterns come from: the ultimate-uiux skill. */
 export const SKILL_REPO = 'https://github.com/KikoMola/ultimate-uiux';
 
+/** Site base path ('/' locally, '/<repo>' on GitHub Pages; see astro.config.mjs). */
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+/** Prefix a root-relative path with the base, so links work under a subpath. */
+export const withBase = (path: string) => `${BASE}${path}`;
+
 export interface NavItem {
   id: string;
   title: string;
@@ -17,7 +22,7 @@ export interface NavGroup {
 export const nav: NavGroup[] = [
   {
     title: 'Foundations',
-    href: '/',
+    href: withBase('/'),
     description: 'Hierarchy, type, spacing, color and alignment — the rules everything else sits on.',
     items: [
       { id: 'hierarchy', title: 'Visual hierarchy', keywords: 'headline primary button loud squint' },
@@ -30,7 +35,7 @@ export const nav: NavGroup[] = [
   },
   {
     title: 'Layout',
-    href: '/layout',
+    href: withBase('/layout'),
     description: 'Separating content with space first, and lines only when they earn their place.',
     items: [
       { id: 'dividers', title: 'Dividers', keywords: 'space not lines inset hairline settings list one divider per level' },
@@ -41,7 +46,7 @@ export const nav: NavGroup[] = [
   },
   {
     title: 'Surfaces',
-    href: '/surfaces',
+    href: withBase('/surfaces'),
     description: 'Corners that nest properly, and materials used as seasoning.',
     items: [
       { id: 'concentric', title: 'Concentric radius', keywords: 'border radius nested padding inner outer' },
@@ -51,7 +56,7 @@ export const nav: NavGroup[] = [
   },
   {
     title: 'Components',
-    href: '/components',
+    href: withBase('/components'),
     description: 'Affordance, forms that don’t jump, and controls with some care.',
     items: [
       { id: 'buttons', title: 'Buttons & states', keywords: 'affordance hover pressed focus disabled loading' },
@@ -64,7 +69,7 @@ export const nav: NavGroup[] = [
   },
   {
     title: 'Motion',
-    href: '/motion',
+    href: withBase('/motion'),
     description: 'Motion that explains what happened — crisp, interruptible, never bouncy on everyday UI.',
     items: [
       { id: 'easing', title: 'Crisp, not bouncy', keywords: 'easing duration exit scale 0.95 bounce' },
@@ -85,7 +90,7 @@ export const nav: NavGroup[] = [
   },
   {
     title: 'Screen transitions',
-    href: '/navigation',
+    href: withBase('/navigation'),
     description: 'Pick the transition by the relationship between the two screens.',
     items: [
       { id: 'push', title: 'Push', keywords: 'list detail navigation back' },
@@ -102,7 +107,7 @@ export const nav: NavGroup[] = [
   },
   {
     title: 'Review',
-    href: '/checklist',
+    href: withBase('/checklist'),
     description: 'The pre-delivery checklist and the patterns we never ship.',
     items: [
       { id: 'never', title: 'Never ship', keywords: 'banned anti-patterns vibecoded' },
